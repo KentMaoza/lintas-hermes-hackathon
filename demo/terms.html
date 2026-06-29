@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms of Service · Lintas</title>
+<meta name="description" content="Lintas Terms of Service. Lintas' role as intermediary, cargo owner and fleet owner duties, payments, claims, and cargo responsibility.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231E1513'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Arial,sans-serif'%20font-size='20'%20font-weight='700'%20fill='%23F5F3EF'%20text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:wght@400;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F3EF; --surface:#FFFFFF; --surface-2:#F0EDE8;
+    --ink:#1E1513; --muted:#6B6560; --faint:#7A7570;
+    --line:rgba(30,21,19,.13); --line-soft:rgba(30,21,19,.06);
+    --amber:#F96E43; --amber-soft:#FEE9E0; --steel:#2C5566; --steel-soft:#E4ECEF;
+    --disp:'Inter',sans-serif; --body:'Lora',Georgia,serif; --mono:'Space Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  img,svg{display:block;max-width:100%}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ---------- header (sama dengan landing page) ---------- */
+  header{position:sticky;top:16px;z-index:100;max-width:920px;margin:0 auto -80px;padding:0 24px;background:transparent;border-bottom:none}
+  .topbar{background:rgba(255,255,255,.84);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid var(--line);border-radius:9999px;box-shadow:0 12px 30px -10px rgba(30,21,19,.08), 0 1px 3px rgba(30,21,19,.02);padding:8px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-logo{display:block;height:28px;width:auto;flex-shrink:0;}
+  .mark{width:32px;height:32px;border-radius:7px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:.5px;flex-shrink:0}
+  .brand .bt{font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:.5px;line-height:1}
+  .right-nav{display:flex;align-items:center;gap:32px}
+  .nav{display:flex;align-items:center;gap:28px;margin-left:16px;margin-right:auto}
+  .nav a.link{font-size:13.5px;color:var(--muted);font-weight:500;transition:.15s}
+  .nav a.link:hover{color:var(--ink)}
+  .nav-actions{display:flex;align-items:center;gap:10px}
+  .nav-btn{font-size:13px;font-weight:600;padding:8px 18px;border-radius:9999px;transition:.15s;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+  .nav-btn.line{border:1px solid var(--line);color:var(--muted)}
+  .nav-btn.line:hover{border-color:var(--ink);color:var(--ink);background:var(--surface-2)}
+  .nav-btn.dark{background:var(--ink);color:var(--paper);border:1px solid var(--ink)}
+  .nav-btn.dark:hover{background:var(--amber);border-color:var(--amber);color:#fff}
+
+  main{max-width:760px;margin:0 auto;padding:124px 22px 90px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);font-weight:700}
+  h1.ltitle{font-family:var(--disp);font-weight:800;font-size:clamp(30px,5vw,42px);letter-spacing:-.6px;line-height:1.08;margin:12px 0 10px}
+  .updated{font-family:var(--mono);font-size:12px;color:var(--faint)}
+  .lintro{font-size:17px;color:var(--muted);margin:22px 0 4px;max-width:640px}
+  .toc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:28px 0 4px}
+  .toc h2{font-family:var(--disp);font-weight:600;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .toc ol{margin:0;padding-left:20px;columns:2;column-gap:30px}
+  .toc li{font-size:14px;margin-bottom:7px;break-inside:avoid}
+  .toc a{color:var(--steel);text-decoration:none}
+  .toc a:hover{color:var(--amber)}
+  section.lsec{padding-top:36px;scroll-margin-top:80px}
+  section.lsec h2{font-family:var(--disp);font-weight:700;font-size:21px;letter-spacing:-.2px;margin-bottom:12px}
+  section.lsec h2 .num{color:var(--amber);font-variant-numeric:tabular-nums;margin-right:8px}
+  section.lsec p{margin-bottom:12px}
+  section.lsec ul{margin:6px 0 12px;padding-left:22px}
+  section.lsec li{margin-bottom:8px}
+  section.lsec a{color:var(--steel);text-decoration:underline;text-underline-offset:2px}
+  section.lsec a:hover{color:var(--amber)}
+  .callout{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;padding:16px 20px;margin:6px 0 12px}
+  .callout strong{font-family:var(--disp);font-weight:700}
+  .contact-card{margin-top:18px;background:var(--amber-soft);border:1px solid rgba(249,110,67,.28);border-radius:14px;padding:18px 22px}
+  .contact-card a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+  /* ---------- footer (sama dengan landing page) ---------- */
+  footer{padding:46px 0 36px;border-top:1px solid var(--line);background:var(--surface-2)}
+  .foot-grid{display:flex;justify-content:space-between;align-items:flex-start;gap:28px;flex-wrap:wrap}
+  .foot-brand .tagline{font-family:var(--disp);font-weight:600;font-size:17px;letter-spacing:.2px;margin:12px 0 6px;max-width:280px}
+  .foot-brand .dom{font-family:var(--mono);font-size:12.5px;color:var(--steel);letter-spacing:.3px}
+  .foot-links{display:flex;gap:40px;flex-wrap:wrap}
+  .foot-col h4{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);font-weight:700;margin-bottom:10px}
+  .foot-col a{display:block;font-size:13.5px;color:var(--ink);padding:4px 0;transition:.15s}
+  .foot-col a:hover{color:var(--amber)}
+  .foot-col a.store-badge{display:inline-flex;align-items:center;gap:9px;margin-top:2px;background:var(--ink);color:#fff;padding:8px 13px;border-radius:9px;border:1px solid var(--ink);transition:.15s}
+  .foot-col a.store-badge:hover{background:var(--steel);border-color:var(--steel);color:#fff}
+  .store-badge svg{flex-shrink:0}
+  .store-badge .sb-t{display:flex;flex-direction:column;line-height:1.05}
+  .store-badge .sb-sm{font-family:var(--body);font-size:8.5px;letter-spacing:.8px;text-transform:uppercase;opacity:.92}
+  .store-badge .sb-lg{font-family:var(--disp);font-weight:600;font-size:15px;letter-spacing:.3px;margin-top:2px}
+  .foot-base{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:30px;padding-top:20px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+  .foot-base a{color:inherit}
+  @media(max-width:560px){.toc ol{columns:1}}
+  @media(max-width:640px){
+    .nav{display:none}
+    .nav-actions .nav-btn.line{display:none}
+    .foot-base{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Lintas, home">
+      <svg class="brand-logo" viewBox="0 0 1148 303" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(-61.29 -3.59) scale(0.45795)"><path d="M219 93 H317 V494 H529 V576 H219 Z" fill="#F96E43"/><g fill="#FFFFFF"><rect x="258" y="134" width="20" height="70"/><rect x="258" y="263" width="20" height="71"/><rect x="258" y="393" width="20" height="71"/><rect x="258" y="525" width="70" height="20"/><rect x="396" y="525" width="70" height="20"/></g></g><text x="192.96" y="260.19" font-family="Inter" font-weight="700" font-size="300" fill="#18171C" text-anchor="start" letter-spacing="-4.5">INTAS</text></svg>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="link" href="index.html#cara">How it works</a>
+      <a class="link" href="index.html#faq">FAQ</a>
+    </nav>
+    <div class="right-nav">
+      <div class="nav-actions">
+        <a class="nav-btn line" href="logistic.html">Join as carrier</a>
+        <a class="nav-btn dark" href="consumer.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <span class="eyebrow">Terms of Service</span>
+  <h1 class="ltitle">Terms of Service Lintas</h1>
+  <div class="updated">Last updated June 1, 2026</div>
+
+  <p class="lintro">These terms govern use of the Lintas platform, operated by PT Clippa Media Teknologi. By creating an account or using Lintas, you agree to these terms. Please read them carefully, especially the sections on Lintas' role, payments, and responsibility for cargo.</p>
+
+  <nav class="toc" aria-label="Table of contents">
+    <h2>Table of contents</h2>
+    <ol>
+      <li><a href="#s1">About Lintas</a></li>
+      <li><a href="#s2">Definitions</a></li>
+      <li><a href="#s3">Lintas' role as intermediary</a></li>
+      <li><a href="#s4">Accounts and eligibility</a></li>
+      <li><a href="#s5">Cargo owner duties</a></li>
+      <li><a href="#s6">Fleet owner duties</a></li>
+      <li><a href="#s7">Pricing and payment</a></li>
+      <li><a href="#s8">Cancellations and refunds</a></li>
+      <li><a href="#s9">Cargo responsibility and insurance</a></li>
+      <li><a href="#s10">Loss or damage claims</a></li>
+      <li><a href="#s11">Force majeure</a></li>
+      <li><a href="#s12">Verification, scores, and reputation</a></li>
+      <li><a href="#s13">Prohibited use</a></li>
+      <li><a href="#s14">Limits of Lintas liability</a></li>
+      <li><a href="#s15">Indemnity</a></li>
+      <li><a href="#s16">Changes to service and terms</a></li>
+      <li><a href="#s17">Account termination</a></li>
+      <li><a href="#s18">Governing law and dispute resolution</a></li>
+      <li><a href="#s19">Contact us</a></li>
+    </ol>
+  </nav>
+
+  <section class="lsec" id="s1">
+    <h2><span class="num">1.</span>About Lintas</h2>
+    <p>Lintas is a platform that matches cargo owners with freight and logistics fleet owners. PT Clippa Media Teknologi operates the platform. In these terms, Lintas, we, and platform refer to PT Clippa Media Teknologi.</p>
+  </section>
+
+  <section class="lsec" id="s2">
+    <h2><span class="num">2.</span>Definitions</h2>
+    <ul>
+      <li>Cargo Owner means a user, whether a company or individual, who wants to ship cargo.</li>
+      <li>Fleet Owner means a freight or logistics provider that owns and operates transport vehicles.</li>
+      <li>Order means a shipment request matched and agreed through Lintas.</li>
+    </ul>
+  </section>
+
+  <section class="lsec" id="s3">
+    <h2><span class="num">3.</span>Lintas' role as intermediary</h2>
+    <div class="callout">
+      <p><strong>Lintas is an intermediary.</strong> We match Cargo Owners with Fleet Owners and facilitate payments. Lintas is not a transport company, does not own fleet, and does not carry cargo.</p>
+      <p style="margin-bottom:0">The transport agreement is made directly between the Cargo Owner and the Fleet Owner. Lintas is not a party to that transport agreement.</p>
+    </div>
+  </section>
+
+  <section class="lsec" id="s4">
+    <h2><span class="num">4.</span>Accounts and eligibility</h2>
+    <p>You must be an adult with legal capacity, or represent a valid business entity. You are responsible for keeping your account secure and for all activity under it. The data you provide must be accurate and current.</p>
+  </section>
+
+  <section class="lsec" id="s5">
+    <h2><span class="num">5.</span>Cargo owner duties</h2>
+    <ul>
+      <li>Provide accurate cargo, route, and schedule information.</li>
+      <li>Make sure the cargo is lawful and may be transported under applicable law.</li>
+      <li>Pay according to the agreed price and terms.</li>
+      <li>Treat drivers and fleet properly during loading and unloading.</li>
+    </ul>
+  </section>
+
+  <section class="lsec" id="s6">
+    <h2><span class="num">6.</span>Fleet owner duties</h2>
+    <ul>
+      <li>Provide roadworthy fleet that matches the registered class.</li>
+      <li>Make sure drivers are competent and hold valid KTP, SIM, and STNK documents.</li>
+      <li>Transport cargo safely and on time according to the agreement.</li>
+      <li>Take full responsibility for cargo from pickup until delivery.</li>
+      <li>Follow all applicable transport and safety rules.</li>
+    </ul>
+  </section>
+
+  <section class="lsec" id="s7">
+    <h2><span class="num">7.</span>Pricing and payment</h2>
+    <p>Pricing follows the rates registered by the Fleet Owner and agreed at order time. The displayed price is all-in. There are no registration fees and no monthly fees for Fleet Owners.</p>
+    <div class="callout">
+      <p style="margin-bottom:0"><strong>50% deposit upfront, balance after delivery.</strong> The Cargo Owner pays a deposit of 50% of the all-in price at booking, then pays the remaining 50% after the cargo arrives at the destination. The deposit percentage may change under the applicable policy and will be shown before you pay.</p>
+    </div>
+    <p>Payments are processed through a licensed payment partner. Billing, holding, and disbursement follow that licensed partner's terms, and funds are held by the payment partner, not by Lintas.</p>
+    <p>After the cargo is received and confirmed, funds are passed to the Fleet Owner through the payment partner, minus Lintas' commission for the completed order. Disbursement is completed within 1-2 business days.</p>
+  </section>
+
+  <section class="lsec" id="s8">
+    <h2><span class="num">8.</span>Cancellations and refunds</h2>
+    <ul>
+      <li>Cancellation by the Cargo Owner before fleet departure may incur reasonable costs for preparation already completed.</li>
+      <li>Cancellation after fleet departure is calculated based on trip progress and the agreement for the order.</li>
+      <li>If the Fleet Owner cancels, the order returns to matching and any unreleased funds are fully returned to the Cargo Owner.</li>
+      <li>For failed or partial shipments, related funds are held until the issue is clear, then resolved based on evidence and agreement.</li>
+    </ul>
+    <p>Refunds are processed through the payment partner to the original payment method within several business days.</p>
+  </section>
+
+  <section class="lsec" id="s9">
+    <h2><span class="num">9.</span>Cargo responsibility and insurance</h2>
+    <div class="callout">
+      <p>The Fleet Owner is fully responsible for cargo during transport, from pickup until delivery, including loss, damage, or delay.</p>
+      <p style="margin-bottom:0">Because Lintas is an intermediary and not a transport company, Lintas is not responsible for cargo loss, damage, or delay during transport.</p>
+    </div>
+    <p>The Fleet Owner must make sure its fleet is roadworthy and has appropriate protection for the transport type and applicable rules. For high-value cargo, the Cargo Owner and Fleet Owner should agree on cargo insurance before departure. Lintas is not an insurance company and does not bear cargo risk.</p>
+  </section>
+
+  <section class="lsec" id="s10">
+    <h2><span class="num">10.</span>Loss or damage claims</h2>
+    <p>If cargo is lost, damaged, or incomplete, the Cargo Owner must report the claim no later than 3 x 24 hours after the cargo is received.</p>
+    <ul>
+      <li>Include evidence such as photos, handover records, and supporting documents.</li>
+      <li>The Fleet Owner is responsible for valid claims under its cargo responsibility.</li>
+      <li>Lintas facilitates the claim process and may hold related fund disbursement until the claim is resolved.</li>
+    </ul>
+    <p>Claims are handled within a reasonable period.</p>
+  </section>
+
+  <section class="lsec" id="s11">
+    <h2><span class="num">11.</span>Force majeure</h2>
+    <p>Force majeure includes natural disasters, extreme weather, ferry disruption, road closures or restrictions, civil unrest, government policy, and other events outside the reasonable control of the parties.</p>
+    <p>An affected party is not considered in breach for delay or failure caused by force majeure, as long as it promptly informs the other party and makes reasonable efforts to reduce the impact. If force majeure continues for a long period, the parties may agree to reschedule or cancel without penalty.</p>
+  </section>
+
+  <section class="lsec" id="s12">
+    <h2><span class="num">12.</span>Verification, scores, and reputation</h2>
+    <p>To maintain trust, Lintas verifies fleet and driver documents and uses scores and reputation based on order history. Unilateral cancellation or unexplained delays can lower a fleet's score.</p>
+  </section>
+
+  <section class="lsec" id="s13">
+    <h2><span class="num">13.</span>Prohibited use</h2>
+    <p>You may not use Lintas to transport illegal goods, dangerous goods without proper permits, or anything that violates the law. You may not commit fraud, falsify documents, interfere with the system, or harm other users.</p>
+  </section>
+
+  <section class="lsec" id="s14">
+    <h2><span class="num">14.</span>Limits of Lintas liability</h2>
+    <p>Lintas provides the platform as-is and makes reasonable efforts to keep it available, but does not guarantee that it will be error-free. To the extent permitted by law, Lintas' liability for an order is limited to the commission we received for that order. Lintas is not responsible for indirect losses such as lost profits or lost opportunities.</p>
+  </section>
+
+  <section class="lsec" id="s15">
+    <h2><span class="num">15.</span>Indemnity</h2>
+    <p>You agree to release and indemnify Lintas against claims arising from your breach of these terms or applicable law.</p>
+  </section>
+
+  <section class="lsec" id="s16">
+    <h2><span class="num">16.</span>Changes to service and terms</h2>
+    <p>We may change or discontinue service features and may update these terms. The latest version will be shown on this page with the update date. If you continue using Lintas after changes take effect, you accept the updated terms.</p>
+  </section>
+
+  <section class="lsec" id="s17">
+    <h2><span class="num">17.</span>Account termination</h2>
+    <p>We may suspend or close accounts that violate these terms, break the law, or endanger other users. You may also stop using Lintas at any time.</p>
+  </section>
+
+  <section class="lsec" id="s18">
+    <h2><span class="num">18.</span>Governing law and dispute resolution</h2>
+    <p>These terms are governed by the laws of the Republic of Indonesia. If a dispute arises, the parties will first prioritize settlement through discussion. Cargo claims must first follow the claim process described above. If no settlement is reached, the dispute will be resolved through the applicable legal process in Indonesia.</p>
+  </section>
+
+  <section class="lsec" id="s19">
+    <h2><span class="num">19.</span>Contact us</h2>
+    <p>If you have questions about these terms, contact us.</p>
+    <div class="contact-card">
+      Email: <a href="mailto:team@lintasjalur.com">team@lintasjalur.com</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="brand"><svg style="display:block;height:90px;width:auto" viewBox="40 0 758 304" xmlns="http://www.w3.org/2000/svg" aria-label="Lintas"><g transform="translate(-24.86 13.61) scale(0.30529)"><path d="M219 93 H317 V494 H529 V576 H219 Z" fill="#F96E43"/><g fill="#FFFFFF"><rect x="258" y="134" width="20" height="70"/><rect x="258" y="263" width="20" height="71"/><rect x="258" y="393" width="20" height="71"/><rect x="258" y="525" width="70" height="20"/><rect x="396" y="525" width="70" height="20"/></g></g><text x="144.64" y="189.45" font-family="Inter" font-weight="700" font-size="200" fill="#18171C" text-anchor="start" letter-spacing="-3">INTAS</text><text x="42.00" y="251.07" font-family="Spline Sans Mono" font-weight="500" font-size="31.6" fill="#F96E43" text-anchor="start" letter-spacing="5.83">AI SOURCING · HEAVY LOGISTICS</text></svg></div>
+        <div class="tagline">Heavy cargo, the right fleet.</div>
+        <div class="dom" style="margin-top:4px;font-size:12px"><a href="mailto:team@lintasjalur.com" style="color:var(--steel)">team@lintasjalur.com</a></div>
+        <div class="foot-social" style="display:flex;gap:12px;margin-top:14px">
+          <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" style="color:var(--steel);transition:.15s" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='var(--steel)'">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+          <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn" style="color:var(--steel);transition:.15s" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='var(--steel)'">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="foot-links">
+        <div class="foot-col">
+          <h4>Start</h4>
+          <a href="consumer.html">Ship cargo</a>
+          <a href="logistic.html">Join as carrier</a>
+          <a href="dashboard.html">Carrier dashboard</a>
+        </div>
+        <div class="foot-col">
+          <h4>Lintas</h4>
+          <a href="index.html#cara">How it works</a>
+          <a href="index.html#sourcing">Sourcing</a>
+          <a href="index.html#faq">FAQ</a>
+        </div>
+        <div class="foot-col">
+          <h4>App</h4>
+          <a class="store-badge" href="#" aria-label="Download di Google Play Store">
+            <svg width="20" height="22" viewBox="0 0 512 512" aria-hidden="true">
+              <path fill="#34A853" d="M58 22 333 184l-66 66z"/>
+              <path fill="#4285F4" d="M58 22c-7 4-12 12-12 23v422c0 11 5 19 12 23l205-234z"/>
+              <path fill="#FBBC04" d="M420 226l-87-51-72 81 72 72 87-51c18-11 18-40 0-51z"/>
+              <path fill="#EA4335" d="M58 490c5 3 12 3 19-1l281-160-66-66z"/>
+            </svg>
+            <span class="sb-t"><span class="sb-lg">Google Play</span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>&copy; 2026 Lintas, All rights reserved. Managed by PT Clippa Media Teknologi</span>
+      <div class="foot-legal" style="display:flex;gap:16px">
+        <a href="privacy.html" style="transition:.15s" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='inherit'">Privacy Policy</a>
+        <a href="terms.html" style="transition:.15s" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='inherit'">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Lintas
+
+> Lintas adalah platform sourcing ekspedisi alat berat di Indonesia (fokus awal: Kalimantan). Lintas mempertemukan pemilik muatan berat dan bulk dengan ekspedisi darat yang armadanya sanggup, dari truk lowbed sampai tronton. Harga tampil all-in di depan, dan posisi armada terpantau sampai tujuan.
+
+Lintas dioperasikan oleh PT Clippa Media Teknologi. Lintas adalah perantara, bukan perusahaan angkutan: Lintas tidak memiliki armada dan tidak mengangkut barang sendiri. Perjanjian pengangkutan terjadi langsung antara pemilik barang dan pemilik armada.
+
+## Cara kerja
+- Pemilik barang menyebut rute (asal ke tujuan) dan barangnya. Lintas mengenali kelas armada yang dibutuhkan dan mencocokkannya dengan ekspedisi yang sanggup, lalu mengurutkan hasilnya dari rekam jejak, kepuasan pelanggan, dan harga.
+- Harga tampil all-in mengikuti jarak rute, sebelum booking. Tidak ada biaya kejutan.
+- Posisi armada terpantau dari titik asal sampai lokasi tujuan, tanpa menelepon supir.
+
+## Ketentuan pembayaran (informasi publik)
+- DP 50% dibayar di muka saat booking, sisanya 50% setelah barang sampai di tujuan. Persentase uang muka dapat berubah dan selalu ditampilkan sebelum kamu membayar.
+- Tidak ada biaya pendaftaran dan tidak ada biaya bulanan untuk pemilik armada.
+- Pembayaran diproses lewat mitra pembayaran berlisensi; dana ditahan oleh mitra pembayaran, bukan oleh Lintas.
+
+## Cakupan layanan
+- Ekspedisi darat (truk), termasuk rute yang menyeberang dengan kapal ferry. Belum melayani kargo udara atau pengiriman peti kemas lewat laut.
+- Wilayah layanan saat ini: Kalimantan, Indonesia.
+- Jenis muatan: alat berat (excavator, bulldozer, crane, wheel loader) dan muatan berat/bulk yang butuh truk kelas lowbed, trailer, tronton, atau self-loader.
+
+## Untuk siapa
+- Pemilik barang: pabrik, kontraktor, dan proyek tambang/perkebunan/konstruksi yang perlu mengirim alat berat atau muatan bulk.
+- Pemilik armada / ekspedisi: mendaftarkan armada, kapasitas, dan tarif, lalu menerima order pelanggan yang cocok dengan kelas truknya.
+
+## Kepercayaan dan keamanan
+- Tiap ekspedisi wajib mendaftarkan data supir, SIM, dan STNK yang valid serta lolos verifikasi dokumen armada sebelum bisa menerima order.
+- Skor dan reputasi ekspedisi dihitung otomatis dari riwayat order nyata (ketepatan waktu, pembatalan, kelengkapan pemantauan).
+
+## Tautan penting
+- Beranda: https://lintasjalur.com/
+- Kirim barang (untuk pemilik barang): https://lintasjalur.com/kirim
+- Gabung ekspedisi (untuk pemilik armada): https://lintasjalur.com/gabung
+- Kebijakan Privasi: https://lintasjalur.com/privacy
+- Ketentuan Layanan: https://lintasjalur.com/terms
+
+## Kontak
+- Email: team@lintasjalur.com

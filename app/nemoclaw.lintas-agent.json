@@ -1,0 +1,40 @@
+{
+  "name": "lintas-hermes-sidecar",
+  "mode": "hackathon-demo",
+  "runtime": "NemoClaw",
+  "operator": "Hermes",
+  "allow": {
+    "lintasTools": [
+      "readPendingOrders",
+      "readCarrierCapacity",
+      "rankCarrierOptions",
+      "draftOpsDecision",
+      "postCarrierSystemNotice",
+      "recordAgentBudgetEvent",
+      "requestStripeProcurement"
+    ],
+    "networkHosts": [
+      "http://127.0.0.1:*",
+      "http://localhost:*",
+      "https://integrate.api.nvidia.com",
+      "https://api.stripe.com"
+    ],
+    "vendors": ["nvidia", "stripe-projects"]
+  },
+  "deny": {
+    "shell": "arbitrary",
+    "network": "unrestricted",
+    "settlementMutations": ["Invoice", "Payout", "StripePayment"],
+    "outboundMessaging": ["WhatsApp", "push"],
+    "uncappedSpend": true
+  },
+  "budget": {
+    "defaultLimitRupiah": 20000,
+    "requiresExplicitCap": true
+  },
+  "audit": {
+    "tables": ["agent_runs", "agent_actions", "agent_budget_events"],
+    "redactLongDigitRuns": true,
+    "storeRawCargoText": false
+  }
+}

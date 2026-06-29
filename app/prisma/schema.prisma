@@ -1,0 +1,747 @@
+// Lintas data model — from DATA-MODEL.md (entities + the state-machine enums).
+//
+// Conventions (DATA-MODEL §0):
+//  - Money: integer rupiah via BigInt (no decimals).
+//  - IDs: prefixed strings (car_/trk_/…), generated in app code (src/lib/ids.ts).
+//  - Photos/docs: stored as file refs (String), never blobs.
+//  - Value objects (payout bank, bak dims, bodong check, origin/dest, pickup
+//    window, weighbridge, POD, penanggung jawab) are flattened to scalar columns
+//    rather than JSON — keeps invariants checkable and dodges BigInt/JSON edges.
+//  - Soft references: every child carries its parent id as a scalar String + @@index.
+//    M0 uses scalar foreign keys (no @relation, hence no ON DELETE) to honor the
+//    "soft references + soft deletes" rule and keep the foundation migration clean;
+//    formal relations can be layered in later milestones as query needs firm up.
+//    Deletes are soft (status flags), never hard.
+//
+// Enum values mirror @lintas/types (packages/types/src/index.ts). Keep in sync.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/**
+ * ============================== ENUMS ==============================
+ */
+
+enum CarrierStatus {
+  draft
+  submitted
+  verified
+  suspended
+  // NOTE: no `active` — that would belong to the OPEN DP path (DECISIONS 1.9).
+}
+
+/// OPEN — DECISIONS 1.9. Modeled only; never written or enforced in M0.
+enum DpStatus {
+  none
+  paid
+  refunded
+}
+
+enum TruckType {
+  lowbed
+  tronton
+  fuso
+  dump
+  flatbed
+  tangki
+  trailer_panjang
+}
+
+enum VerificationStatus {
+  pending
+  verified
+  rejected
+}
+
+enum TruckState {
+  available
+  pending
+  on_job
+  offline
+}
+
+enum RouteType {
+  land
+  land_ferry
+  river_barge
+}
+
+enum CargoMode {
+  unit
+  berat
+  volume
+  panjang
+  curah
+}
+
+enum OfferState {
+  pending
+  accepted
+  declined
+  timed_out
+  superseded
+}
+
+enum OrderState {
+  draft
+  sourcing
+  awaiting_acceptance
+  dispatched
+  in_transit
+  delivered
+  settled
+  disputed
+  cancelled
+}
+
+enum ShipmentState {
+  assigned
+  loading
+  in_transit
+  delivered
+}
+
+enum MilestoneType {
+  gps_ping
+  town_anchor
+  crossing
+  ferry_handoff
+  exception
+  photo
+}
+
+enum InvoiceState {
+  issued
+  customer_paid
+  void
+}
+
+enum PayoutState {
+  pending
+  held
+  paid
+}
+
+enum ReputationEventType {
+  on_time
+  late
+  milestones_complete
+  data_gap
+  dispute_opened
+  dispute_resolved
+  cancelled_by_carrier
+}
+
+enum AccountRole {
+  carrier
+  customer
+}
+
+/// In-app messaging (M10): the two order-bounded thread kinds + the pinned per-carrier "Lintas"
+/// system/notification channel (BUILD-PLAN-CHAT-WHATSAPP.md). `system` threads have no order
+/// (orderId nullable) and exactly one per carrier (partial unique `thread_system_carrier_unique`,
+/// SQL-only). One-directional: Lintas posts, the carrier reads — never replied to.
+enum ThreadKind {
+  carrier_driver // legacy (per-shipment) — RETIRED by the supir-chat fold (D-SUPIR-5); kept for the enum's history
+  carrier_customer
+  system
+  driver_standing // standing carrier↔driver thread, keyed (carrierId, driverId) — survives idle/delivered (D-SUPIR-2)
+  fleet_group // one "Grup armada" per ekspedisi: dispatcher + all non-deleted drivers (D-SUPIR-3)
+}
+
+/**
+ * ============================== DOMAIN ==============================
+ */
+
+/// Ekspedisi / PT — the dispatcher's company. Only `verified` carriers appear in
+/// sourcing (invariant #6: verified-before-visible).
+model Carrier {
+  id                 String        @id
+  companyName        String
+  npwp               String?
+  nib                String?
+  payoutBankName     String?
+  payoutBankAcctNo   String?
+  payoutBankAcctName String?
+  picName            String?
+  picPhone           String? // WhatsApp
+  status             CarrierStatus @default(draft)
+  reputationScore    Float? // null until first completed load ("Baru — belum ada riwayat")
+  dpStatus           DpStatus? // OPEN 1.9 — inert: no value written, no enforcement in M0
+  createdAt          DateTime      @default(now())
+  submittedAt        DateTime? // set when onboarding is submitted for review
+  verifiedAt         DateTime?
+  rejectionReason    String? // set when the gate sends a submission back to draft (M1)
+  // M1: links the onboarding draft to the logged-in Account (one carrier per
+  // account). Soft reference (scalar), consistent with the rest of the model.
+  accountId          String?       @unique
+  // Coarse presence (BUILD-PLAN-CHAT-WHATSAPP.md, Slice 3): a throttled server-now heartbeat
+  // written by the existing 4s incoming-call poll; read derived-on-read into a coarse bucket
+  // (Aktif baru saja / hari ini / Offline). Behavioral, derived-on-read; never a precise time UI.
+  lastSeenAt         DateTime?
+  // Wave 5 / D5 (BUILD-PLAN-GABUNG-CARRIER): set once when the dispatcher ticks the
+  // cooperation-terms checkbox in the ContractStep. Non-null = agreed.
+  // submitForReview requires this (readyToSubmit.termsAccepted gate).
+  termsAcceptedAt    DateTime?
+
+  @@index([status])
+  @@map("carriers")
+}
+
+model Truck {
+  id                      String             @id
+  carrierId               String
+  type                    TruckType // for a modif/custom unit: the CLOSEST standard type (sourcing basis); the label is `typeCustomName`
+  typeCustomName          String? // free label for a modified/custom unit ("Unit lain"); display only, sourcing still uses `type`
+  maxTon                  Float?
+  bakP                    Float?
+  bakL                    Float?
+  bakT                    Float?
+  kondisi                 String? // 'standar' | 'modif' — per-vehicle condition
+  catatan                 String? // free-text notes (e.g. "ada terpal, bisa muatan over-dimensi")
+  plate                   String? // nomor polisi
+  stnkNo                  String?
+  stnkValidUntil          DateTime?
+  stnkPhotoRef            String?
+  nomorRangka             String?
+  enginePhotoRef          String? // foto mesin — for the bodong cross-check
+  kirNo                   String?
+  kirValidUntil           DateTime?
+  kirPhotoRef             String?
+  frontPhotoRef           String? // 4-side truck photos — optional at submit (D6; BUILD-PLAN-GABUNG-CARRIER Wave 2)
+  leftPhotoRef            String?
+  rightPhotoRef           String?
+  rearPhotoRef            String?
+  bodongRangkaMatchesStnk Boolean? // anti-theft gate (invariant #7)
+  bodongCheckedBy         String?
+  bodongCheckedAt         DateTime?
+  verificationStatus      VerificationStatus @default(pending)
+  state                   TruckState         @default(offline)
+  currentShipmentId       String? // set while on_job (soft ref)
+  // Readiness down-window (Phase READINESS): when a carrier rests a truck, the instant it
+  // auto-returns to `available` (null = "until I activate", never auto-returns); + the reason
+  // chip. Only meaningful while `state = offline`. The auto-return sweep flips offline→available
+  // WHERE unavailableUntil <= now, so a null is NEVER auto-returned (no back-door P0 writer).
+  unavailableUntil        DateTime?
+  unavailableReason       String? // 'servis' | 'supir' | 'lainnya'
+  createdAt               DateTime           @default(now())
+  // Soft delete (DATA-MODEL §0: deletes are soft, never hard). Set when a carrier
+  // removes a truck (Phase 0). A soft-deleted truck is excluded from sourcing, the
+  // verification gate, the fleet view, and the assign dropdown; history/disputes survive.
+  deletedAt               DateTime?
+
+  @@index([carrierId])
+  @@index([state])
+  @@map("trucks")
+}
+
+model Driver {
+  id                     String             @id
+  carrierId              String
+  name                   String
+  phone                  String? // normal WhatsApp
+  ktpNo                  String?
+  ktpPhotoRef            String?
+  simType                String? // B2 Umum for heavy
+  simValidUntil          DateTime?
+  simPhotoRef            String? // SIM photo — optional at submit (D6; BUILD-PLAN-GABUNG-CARRIER Wave 3)
+  penanggungJawabName    String? // accountability: the responsible person who vouches for the driver
+  defaultTruckId         String? // bound truck (soft ref); per-job assignment overrides
+  // LOGIN/ACCESS token (NOT an accountability code): the dispatcher-issued, unique, revocable
+  // code a driver uses to open the no-login job view at /supir/[joinCode].
+  joinCode               String?            @unique
+  verificationStatus     VerificationStatus @default(pending)
+  createdAt              DateTime           @default(now())
+  // Soft delete (DATA-MODEL §0). Set when a carrier removes a driver (Phase 0). A
+  // soft-deleted driver is excluded from the fleet view, the verification gate, and the
+  // assign dropdown; history/disputes survive.
+  deletedAt              DateTime?
+
+  @@index([carrierId])
+  @@map("drivers")
+}
+
+/// Factory / cargo owner. Lighter verification than carriers.
+model Customer {
+  id          String   @id
+  companyName String
+  picName     String?
+  picPhone    String?
+  // M2: links the customer to the logged-in Account (one customer per account).
+  // Soft reference (scalar), consistent with the rest of the model.
+  accountId   String?  @unique
+  createdAt   DateTime @default(now())
+  // Coarse presence (BUILD-PLAN-CHAT-WHATSAPP.md, Slice 3) — see Carrier.lastSeenAt.
+  lastSeenAt  DateTime?
+
+  @@map("customers")
+}
+
+model Order {
+  id              String     @id
+  customerId      String
+  originProv      String?
+  originKab       String?
+  originKota      String?
+  originKec       String?
+  originLat       Float?
+  originLng       Float?
+  destProv        String?
+  destKab         String?
+  destKota        String?
+  destKec         String?
+  destLat         Float?
+  destLng         Float?
+  // Precise pickup / drop-off points — the customer's exact gate (map pin + landmark
+  // note), distinct from the coarse origin*/dest* reference location used for distance
+  // + matching. Optional. Surfaced to the driver so the truck reaches the right spot.
+  // The order-time DP (DECISIONS 1.9) guards these against fake pickup requests.
+  pickupLat       Float?
+  pickupLng       Float?
+  pickupNote      String?
+  dropoffLat      Float?
+  dropoffLng      Float?
+  dropoffNote     String?
+  routeType       RouteType  @default(land)
+  distanceKm      Float?
+  cargoDesc       String?
+  cargoMode       CargoMode?
+  truckClass      String? // DATA-MODEL never enumerates this — free-form, set in M2
+  weightTon       Float?
+  cargoItems      Json? // structured per-mode cargo detail (unit rows with P/L/T, or per-mode measures); weightTon is derived from it for sourcing
+  // M9 (DECISIONS 1.5): an order may need N trucks, all from ONE expedition. The
+  // chosen carrier assigns N (truck, driver) pairs → N Shipments under this order.
+  trucksNeeded    Int        @default(1)
+  etaMinDays      Int?
+  etaMaxDays      Int?
+  shipDate        DateTime?
+  allInPrice      BigInt? // integer rupiah; set when carrier/price chosen
+  chosenCarrierId String? // customer's pick = cascade rank 0 (soft ref)
+  state           OrderState @default(draft)
+  createdAt       DateTime   @default(now())
+
+  @@index([customerId])
+  @@index([state])
+  // Lane-history ETA (M8) filters completed orders by (originKota, destKota, state);
+  // this composite makes that lane lookup an index scan as lane volume grows (Wave 3).
+  @@index([originKota, destKota])
+  @@map("orders")
+}
+
+/// One acceptance attempt — the hinge + cascade.
+model Offer {
+  id                 String     @id
+  orderId            String
+  carrierId          String
+  rank               Int        @default(0) // 0 = customer's pick, then next-best
+  truckId            String?
+  driverId           String?
+  state              OfferState @default(pending)
+  countdownStartedAt DateTime? // server-side (invariant #2); never a browser timer
+  countdownExpiresAt DateTime?
+  respondedAt        DateTime?
+  createdAt          DateTime   @default(now())
+
+  // INVARIANT #1 (soft-lock): at most one Offer in (pending|accepted) per truck.
+  // Enforced by a PARTIAL UNIQUE INDEX added in the migration SQL:
+  //   CREATE UNIQUE INDEX "offer_active_truck_unique" ON "offers" ("truckId")
+  //     WHERE "state" IN ('pending','accepted');
+  // Prisma's @@unique is a FULL unique and would wrongly forbid re-offering a
+  // truck after a decline, so the partial index lives in the migration, not here.
+  @@index([orderId])
+  // Per-order offer lookup by state (cascade walk + order timeline + status reads).
+  // Added as raw SQL in the M3 migration; now declared here so it isn't drift-dropped.
+  @@index([orderId, state])
+  @@index([carrierId])
+  @@index([truckId])
+  @@map("offers")
+}
+
+/// M9 (DECISIONS 1.5): the N trucks one Offer holds — multi-truck, single-carrier.
+/// One row per locked (truck, offer). For N=1 there is exactly one row, matching the
+/// representative `Offer.truckId`. The soft-lock (invariant #1) is enforced by the
+/// race-safe `truck.state available→pending` conditional flip done in the SAME
+/// transaction as these inserts (see offer-repo): locking N trucks = N conditional
+/// updates, all-or-nothing. These rows are the RECORD of which trucks an offer holds,
+/// so release/assign can act on all N (free all N on decline/timeout/cancel; assign a
+/// driver to each on accept). The truck's own state is the authoritative lock — a
+/// truck already `pending`/`on_job` can't be re-locked — so no extra unique index is
+/// needed here (the per-offer representative truck still carries `offer_active_truck_unique`).
+model OfferTruck {
+  id        String   @id
+  offerId   String
+  truckId   String
+  createdAt DateTime @default(now())
+
+  @@index([offerId])
+  @@index([truckId])
+  @@map("offer_trucks")
+}
+
+/// Execution record, created on acceptance. One truck per shipment in M0
+/// (multi-truck split orders are OPEN — DECISIONS 1.5 — and out of scope).
+model Shipment {
+  id                    String        @id
+  orderId               String
+  carrierId             String
+  truckId               String
+  driverId              String
+  state                 ShipmentState @default(assigned)
+  pickupFrom            DateTime?
+  pickupTo              DateTime?
+  weighbridgeInPhotoRef String? // load confirm + tonnage record
+  weighbridgeInTonnage  Float?
+  weighbridgeInAt       DateTime?
+  podPhotoRef           String? // POD or outbound weighbridge; delivery confirm
+  podAt                 DateTime?
+  createdAt             DateTime      @default(now())
+
+  // INVARIANT (driver soft-lock): at most one ACTIVE shipment per driver. Like
+  // the Offer truck soft-lock, this is a PARTIAL UNIQUE INDEX added in the
+  // migration SQL (Prisma's @@unique is full and would forbid a driver's 2nd
+  // shipment after the 1st is delivered):
+  //   CREATE UNIQUE INDEX "shipment_active_driver_unique" ON "shipments" ("driverId")
+  //     WHERE "state" IN ('assigned','loading','in_transit');
+  @@index([orderId])
+  @@index([carrierId])
+  @@index([driverId])
+  @@map("shipments")
+}
+
+model ShipmentException {
+  id         String   @id
+  shipmentId String
+  type       String // stuck | breakdown | washout … (free-form for now)
+  note       String?
+  at         DateTime @default(now())
+
+  @@index([shipmentId])
+  @@map("shipment_exceptions")
+}
+
+model Milestone {
+  id         String        @id
+  shipmentId String
+  type       MilestoneType
+  lat        Float? // null in a dead zone
+  lng        Float?
+  isDeadZone Boolean       @default(false) // silence here is expected, not an alarm
+  buffered   Boolean       @default(false) // captured offline, synced later
+  recordedAt DateTime      @default(now())
+
+  // Composite for the recordedAt-desc reads (timeline, latest-per-shipment,
+  // dead-zone). Its leftmost prefix subsumes the old shipmentId-only index. (#8)
+  @@index([shipmentId, recordedAt])
+  @@map("milestones")
+}
+
+model Invoice {
+  id                  String       @id
+  orderId             String
+  customerId          String
+  amount              BigInt // all-in (integer rupiah)
+  commissionAmount    BigInt // 8% per current contract
+  carrierPayoutAmount BigInt // amount − commission
+  state               InvoiceState @default(issued)
+  paymentProviderRef  String?
+  collectPaymentRef   String? // Stripe payment reference (M6) — persisted so a reload reuses it
+  issuedAt            DateTime     @default(now())
+  paidAt              DateTime? // set ONLY from a verified Stripe webhook (invariant #3)
+
+  // One settlement invoice per order — makes issuance idempotent + race-safe (M6).
+  @@unique([orderId])
+  @@index([customerId])
+  @@map("invoices")
+}
+
+model Payout {
+  id              String      @id
+  invoiceId       String
+  carrierId       String
+  amount          BigInt // = carrier_payout_amount
+  state           PayoutState @default(pending) // held = dispute
+  disbursementRef String?
+  paidAt          DateTime? // requires Invoice.customer_paid first (invariant #4)
+
+  // One payout per invoice — idempotent + race-safe creation (M6 slice B).
+  @@unique([invoiceId])
+  @@index([carrierId])
+  @@map("payouts")
+}
+
+/// Append-only. Feeds the cached Carrier.reputationScore (computed in M7).
+model ReputationEvent {
+  id        String              @id
+  carrierId String
+  orderId   String?
+  type      ReputationEventType
+  delta     Float               @default(0)
+  createdAt DateTime            @default(now())
+
+  @@index([carrierId])
+  // Wave 2 added an orderId guard (recordOrderDeliveryReputation) + an anti-join in the
+  // reputation reconcile sweep, both filtering reputation_events by orderId. This index
+  // backs those so the "already scored?" check + the sweep stay O(log n) (Wave 3).
+  @@index([orderId])
+  @@map("reputation_events")
+}
+
+/// Per-carrier rate card (Phase P1, DECISIONS D1) — the carrier authors prices (free-text
+/// parsed via @lintas/parser, then class-confirmed). Editable ANY TIME with no admin gate
+/// (D1/D7 — pricing is FREE self-serve, never routed through the company-edit lock). One card
+/// per carrier; the RateItem rows are the quote-affecting tariffs. Soft-ref scalars (no FK).
+model CarrierRateCard {
+  id        String   @id
+  carrierId String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("carrier_rate_cards")
+}
+
+/// One normalized tariff row on a carrier's rate card, keyed on a TruckClassKey (the carrier
+/// confirms the class). `amountIDR` is integer rupiah (BigInt): flat → all-in; per_km → Rp/km;
+/// per_ton → Rp/ton. `opsFlagged` marks a sanity soft-warn (>3×/<0.3× the formula) for ops review.
+model RateItem {
+  id         String   @id
+  rateCardId String
+  cls        String // a TruckClassKey
+  routeKey   String? // a specific lane, or null = any route
+  amountIDR  BigInt
+  basis      String // 'flat' | 'per_km' | 'per_ton'
+  rawSource  String? // the free text the carrier wrote (audit / re-edit)
+  confidence String? // parser confidence when authored via free text
+  opsFlagged Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([rateCardId])
+  @@map("rate_items")
+}
+
+/// In-app, no-login, order-bounded chat thread (M10, DECISIONS D5). Two kinds:
+/// carrier↔driver (piggybacks the no-login join code, per active shipment) and carrier↔customer
+/// (order-bounded, name-only, auto-closes read-only at a TERMINAL order state — settled or
+/// cancelled). NAME-ONLY both sides — never a raw phone (1.7). In-app only — NO outbound: the
+/// messaging modules never import the whatsapp vendor (1.11 structural gate). Soft-ref scalars,
+/// soft-close (`closedAt`). Per-side read cursors drive the derived-on-read unread signal.
+model Thread {
+  id               String     @id
+  kind             ThreadKind
+  orderId          String? // null for the per-carrier `system` channel; set for the order-bounded kinds
+  carrierId        String
+  driverId         String? // carrier_driver
+  customerId       String? // carrier_customer
+  shipmentId       String? // carrier_driver (one thread per active shipment)
+  carrierLastReadAt  DateTime?
+  driverLastReadAt   DateTime?
+  customerLastReadAt DateTime?
+  closedAt         DateTime? // soft-close (carrier_customer auto-closes at terminal)
+  createdAt        DateTime   @default(now())
+
+  @@index([orderId])
+  @@index([carrierId])
+  @@index([driverId])
+  @@index([shipmentId])
+  @@map("threads")
+}
+
+/// Per-DRIVER read cursor for a thread (supir-chat / D-SUPIR-3). The Thread row has single per-role
+/// cursors (carrier/driver/customer), correct for a 1:1 thread; a fleet_group needs N driver cursors,
+/// so each (thread, driver) read position lives here. The carrier keeps `Thread.carrierLastReadAt`.
+/// Also used by the standing driver↔carrier thread (one driver, but uniform with the group). A unique
+/// (threadId, driverId) makes "one cursor per driver per thread" a DB invariant (upsert on open).
+model ThreadReadCursor {
+  id         String   @id
+  threadId   String
+  driverId   String
+  lastReadAt DateTime @default(now())
+
+  @@unique([threadId, driverId])
+  @@index([threadId])
+  @@map("thread_read_cursors")
+}
+
+/// One message on a Thread. `senderName` is a DENORMALIZED display name (name-only, NEVER a
+/// phone). The `body` text is personal content under UU PDP — it is NEVER written to a log object
+/// (`logger('messaging')` logs ids/counts only; `body`/`text` are in REDACT_PATHS as a backstop).
+model Message {
+  id         String   @id
+  threadId   String
+  senderRole String // 'carrier' | 'driver' | 'customer' | 'system' (Lintas)
+  senderName String
+  /// The sending driver's id when senderRole='driver' (else NULL). In a fleet_group thread the
+  /// denormalized senderName can collide across drivers, so a driver's OWN messages are excluded
+  /// from their unread count by this id, not by name (D-SUPIR-3). NULL for carrier/customer/system.
+  senderDriverId String?
+  body       String
+  /// Optional image attachment ref (A3). A `stub://chat/…` token in the stub phase (renders as a
+  /// "📷 Foto" chip); a real storage URL once S3 is wired at deploy. NULL for text-only messages.
+  imageRef   String?
+  /// Per-event idempotency key for `system` posts ("offer:ofr_…", "paid:inv_…"); NULL for user
+  /// messages. Unique over non-null values (Postgres treats NULLs as distinct) so the same event
+  /// posts at most once even when it fires from both an in-request path AND a retrying webhook/sweep.
+  dedupKey   String?  @unique
+  sentAt     DateTime @default(now())
+
+  @@index([threadId, sentAt])
+  @@map("messages")
+}
+
+/// In-app voice call HISTORY (voice calling, DECISIONS D5 amended — voice yes, video no). A call
+/// lives on an existing M10 Thread (the Agora channel = the thread id). This row stores call
+/// METADATA ONLY — who/when/duration/outcome, NAME-ONLY both sides (never a phone, 1.7). Calls are
+/// NEVER recorded: no audio bytes anywhere, no recording column — only this metadata is kept (D5/PDP).
+/// `state` is a string (no enum, like Message.senderRole): ringing → answered → ended, or the
+/// terminal missed/declined/failed. Soft-ref scalars, no FK (§0). Append-then-update lifecycle.
+model CallLog {
+  id          String    @id
+  threadId    String // the conversation the call belongs to = the Agora channel
+  kind        String // 'carrier_driver' | 'carrier_customer' (denormalized from the thread)
+  callerRole  String // 'carrier' | 'driver' | 'customer'
+  callerName  String // NAME only (never a phone)
+  calleeRole  String
+  calleeName  String // NAME only
+  channel     String // the Agora channel = threadId (explicit, for the token scope)
+  state       String    @default("ringing")
+  startedAt   DateTime  @default(now())
+  answeredAt  DateTime? // set on connect
+  endedAt     DateTime? // set on hang-up / decline / timeout
+  durationSec Int? // answeredAt → endedAt, computed at endCall
+  createdAt   DateTime  @default(now())
+
+  @@index([threadId, startedAt]) // history per conversation
+  @@index([state]) // the ringing poll (incoming-call banner)
+  @@map("call_logs")
+}
+
+/// Hackathon sidecar audit: one Hermes operator run under the NemoClaw runtime. This is backend-only
+/// and must not drive production settlement. Store redacted summaries and stable refs, never raw cargo
+/// descriptions, phone numbers, bank data, document ids, or chat bodies.
+model AgentRun {
+  id          String    @id
+  operator    String    @default("hermes")
+  runtime     String    @default("nemoclaw")
+  model       String?
+  orderId     String?
+  routeLabel  String?
+  status      String    @default("running")
+  summary     String?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  @@index([orderId])
+  @@map("agent_runs")
+}
+
+/// Append-only action log for a sidecar run. `inputSummary` / `outputSummary` are redacted,
+/// bounded summaries for replay, not raw prompts or domain payload dumps.
+model AgentAction {
+  id            String   @id
+  runId         String
+  toolName      String
+  status        String
+  provider      String?
+  providerRef   String?
+  orderId       String?
+  carrierId     String?
+  amountRupiah  BigInt?
+  inputSummary  String?
+  outputSummary String?
+  errorCode     String?
+  createdAt     DateTime @default(now())
+
+  @@index([runId])
+  @@index([orderId])
+  @@map("agent_actions")
+}
+
+/// Agent-side spend/procurement audit. This is for bounded hackathon procurement and Stripe Projects
+/// test spend only. It is intentionally separate from Invoice/Payout and never settles freight money.
+model AgentBudgetEvent {
+  id           String   @id
+  runId        String?
+  provider     String
+  purpose      String
+  amountRupiah BigInt
+  status       String
+  providerRef  String?
+  createdAt    DateTime @default(now())
+
+  @@index([runId])
+  @@map("agent_budget_events")
+}
+
+/// Append-only audit of every truck readiness transition (Phase READINESS): the carrier's
+/// "Siap jalan" (offline→available) + "Tandai istirahat" (available→offline) taps, the
+/// fleet "Libur hari ini" sweep, and the cron auto-return. Reputation-NEUTRAL — readiness is
+/// audited here, never written to ReputationEvent (1.10: whether down-time costs rank is a
+/// post-pilot decision). Soft-ref scalars only (no @relation/FK, per §0).
+model TruckReadinessEvent {
+  id               String   @id
+  carrierId        String
+  truckId          String
+  fromState        String // TruckState at the time (string, append-only record)
+  toState          String
+  reason           String? // the down-reason chip when going offline
+  unavailableUntil DateTime? // the auto-return instant set when going offline (null = manual)
+  actorAccountId   String? // the dispatcher who tapped; null for the cron auto-return
+  createdAt        DateTime @default(now())
+
+  @@index([truckId])
+  @@index([carrierId])
+  @@map("truck_readiness_events")
+}
+
+/**
+ * ============================== AUTH (M0) ==============================
+ */
+// Auth identity layer — beyond DATA-MODEL's domain entities. Keyed on phone; no
+// FK to Carrier/Customer in M0 (linking identity to a domain entity is an
+// onboarding decision for a later milestone).
+
+model Account {
+  id        String       @id
+  phone     String       @unique
+  role      AccountRole?
+  // Identity captured once, right after the first OTP login (role-agnostic): the PIC's
+  // name + their company, shown in the app header ("[Daftar/Masuk] sebagai name · company").
+  // Seeds the Customer's display fields (getOrCreateCustomer); the Carrier captures its own
+  // legal entity (PT/NPWP/bank) in /gabung onboarding, so it's not seeded from here. Nullable
+  // for pre-existing accounts / until the post-OTP "siapa kamu?" step is completed.
+  name        String?
+  companyName String?
+  createdAt DateTime     @default(now())
+  lastLogin DateTime?
+
+  @@map("accounts")
+}
+
+model OtpChallenge {
+  id         String    @id
+  phone      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+  @@map("otp_challenges")
+}
+
+/// Worker health heartbeat (monitoring). One row per sweep queue; `lastRunAt` is refreshed when
+/// that sweep completes. Read by GET /api/health to detect a stalled worker (the offer sweep is the
+/// time-critical one — invariant #2). Ops-only: no domain data, no FK, no PII.
+model WorkerHeartbeat {
+  queue     String   @id
+  lastRunAt DateTime
+
+  @@map("worker_heartbeats")
+}

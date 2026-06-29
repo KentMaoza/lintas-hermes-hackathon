@@ -1,0 +1,11 @@
+{
+  "extends": "next/core-web-vitals",
+  "ignorePatterns": [
+    "src/generated/**",
+    ".next/**",
+    "node_modules/**",
+    "e2e/**",
+    "*.config.ts",
+    "next-env.d.ts"
+  ]
+}

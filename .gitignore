@@ -1,0 +1,52 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next / build output
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# env / secrets (keep the example)
+.env
+.env.*
+!.env.example
+
+# prisma generated client (schema + migrations stay tracked)
+**/generated/
+
+# tests / coverage
+coverage/
+playwright-report/
+test-results/
+.playwright/
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS / editor junk (incl. the macOS zip artifacts in this repo)
+.DS_Store
+__MACOSX/
+._*
+Thumbs.db
+.idea/
+.vscode/
+.gstack/
+
+# local QA/design screenshots (large PNGs, not source)
+pictures/
+
+# private planning / agent workspace notes not intended for the public hackathon repo
+AGENTS.md
+DECISIONS.md
+OPEN-WORK.md
+strategy.md
+BUILD-SPEC.md
+DATA-MODEL.md
+DEPLOY.md
+BUILD-PLAN-*.md
+BUILD-SPEC-DESIGN.md
+docs/archive/

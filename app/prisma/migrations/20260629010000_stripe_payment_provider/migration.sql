@@ -1,0 +1,3 @@
+-- Public hackathon snapshot: fresh migrations create provider-neutral Stripe payment
+-- columns directly. Kept as an empty compatibility migration so the migration
+-- sequence remains stable.

@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lintas · Ship Cargo — Heavy Freight Carrier Sourcing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F3EF; --surface:#FFFFFF; --surface-2:#F0EDE8;
+    --ink:#1E1513; --muted:#6B6560; --faint:#7A7570;
+    --line:rgba(30,21,19,.13); --line-soft:rgba(30,21,19,.06);
+    --amber:#F96E43; --amber-soft:#FEE9E0;
+    --go:#1E6E55; --go-soft:#E2F0E9;
+    --stop:#A8331F; --stop-soft:#F7E4DF;
+    --steel:#2C5566; --steel-soft:#E4ECEF;
+    --disp:'Inter',sans-serif; --body:'Lora',Georgia,serif; --mono:'Space Mono',monospace;
+    --r:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px 90px}
+  a{color:inherit}
+  header{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--line)}
+  .topbar{max-width:920px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .mark{width:34px;height:34px;border-radius:8px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:21px;letter-spacing:.5px}
+  .mark svg{display:block;height:19px;width:auto}
+  .brand h1{font-family:var(--disp);font-weight:700;font-size:23px;letter-spacing:.6px;line-height:1}
+  .brand .sub{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .who{display:flex;align-items:center;gap:14px}
+  .role{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:right}
+  .role b{display:block;color:var(--ink);font-size:12px;letter-spacing:.3px;text-transform:none;font-weight:600}
+  .switch{font-family:var(--mono);font-size:10.5px;letter-spacing:.5px;text-decoration:none;color:var(--steel);border:1px solid rgba(44,85,102,.3);padding:6px 10px;border-radius:8px;background:var(--steel-soft);white-space:nowrap}
+  .switch:hover{background:var(--steel);color:#fff}
+  .steps{display:flex;gap:6px;max-width:920px;margin:0 auto;padding:12px 20px 16px;flex-wrap:wrap}
+  .step{flex:1;min-width:110px;display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);opacity:.5;transition:.25s}
+  .step.active{opacity:1;border-color:var(--ink)}
+  .step.done{opacity:1;border-color:var(--go)}
+  .step .n{font-family:var(--mono);font-size:12px;font-weight:700;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .step.done .n{background:var(--go);border-color:var(--go);color:#fff}
+  .step .lbl{font-size:11px;letter-spacing:.8px;text-transform:uppercase;font-weight:600}
+  section.screen{display:none;animation:fade .35s ease}
+  section.screen.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:8px}
+  h2.title{font-family:var(--disp);font-weight:700;font-size:33px;letter-spacing:.4px;line-height:1.06;margin-bottom:6px}
+  .lede{color:var(--muted);font-size:15px;max-width:600px;margin-bottom:26px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .card+.card{margin-top:14px}
+  .sectit{font-family:var(--disp);font-weight:600;font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .sectit .ix{font-family:var(--mono);font-size:11px;color:var(--amber);border:1px solid var(--amber);border-radius:5px;padding:1px 6px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .cargo-row{display:grid;grid-template-columns:2fr 0.9fr 1.1fr 0.8fr 0.8fr 0.8fr auto;gap:10px;align-items:end}
+  .cargo-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+  .cargo-item .field input,.cargo-item .field select{font-size:13px;padding:10px 8px}
+  .btn-del{background:none;border:none;cursor:pointer;color:var(--faint);font-size:20px;line-height:1;padding:0 4px;margin-top:22px;transition:.15s;align-self:flex-end;padding-bottom:10px}
+  .btn-del:hover{color:var(--stop)}
+  .btn-add-row{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;padding:9px 16px;cursor:pointer;margin-top:4px;transition:.15s}
+  .btn-add-row:hover{background:var(--surface-2);border-color:var(--muted)}
+  .cargo-sep{border:none;border-top:1px solid var(--line-soft);margin:18px 0 16px}
+  .tot-grid{display:flex;gap:36px}
+  .tot-n{font-family:var(--disp);font-weight:700;font-size:30px;line-height:1;letter-spacing:.2px}
+  .tot-l{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:5px}
+  .trucks-bar{margin-top:14px;background:var(--ink);color:var(--paper);border-radius:11px;padding:14px 18px;display:flex;align-items:center;gap:4px}
+  .trucks-bar .tb-lbl{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--faint);white-space:nowrap;margin-right:8px}
+  .trucks-bar .tb-name{font-family:var(--disp);font-weight:700;font-size:19px;letter-spacing:.3px}
+  .trucks-bar .tb-spec{font-family:var(--mono);font-size:12px;color:rgba(251,250,245,.45);margin-left:auto;white-space:nowrap}
+  .field{margin-bottom:0}
+  .field label{display:block;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+  .field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-family:var(--body);font-size:14.5px;color:var(--ink);transition:.15s}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(30,21,19,.07)}
+  .row-mb{margin-bottom:14px}
+  .colhd{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--steel);font-weight:700;margin:0 0 10px}
+  .mapwrap{position:relative;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#cfe0e4;line-height:0}
+  .mapwrap svg{display:block;width:100%;height:200px}
+  .maptag{position:absolute;top:9px;right:10px;font-family:var(--mono);font-size:10px;letter-spacing:.5px;color:#46606a;background:rgba(255,255,255,.82);padding:3px 8px;border-radius:6px;line-height:1.3}
+  .mapbadge{position:absolute;left:10px;bottom:10px;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:9px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,.14);line-height:1.3;max-width:80%}
+  .mapbadge .d{font-family:var(--mono);font-weight:700}
+  .mapbadge.ok{color:var(--go)}
+  .mapbadge.no{color:var(--stop)}
+  .route-status{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px 16px;border-radius:12px;border:1.5px solid;font-size:14px;font-weight:600}
+  .route-status.ok{background:var(--go-soft);border-color:rgba(30,110,85,.35);color:var(--go)}
+  .route-status.no{background:var(--stop-soft);border-color:rgba(168,51,31,.35);color:var(--stop)}
+  .route-status span:first-child{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;background:currentColor;color:#fff}
+  .route-status.no span:first-child{color:#fff}
+  .route-status-sub{font-size:12px;font-weight:400;margin-top:2px;opacity:.8}
+  .routefacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .rf{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:10px;padding:11px 13px}
+  .rf .k{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .rf .v{font-size:14px;font-weight:600;margin-top:2px}
+  .rf .v .m{font-family:var(--mono)}
+  .eta{background:var(--amber-soft);border:1px solid rgba(221,84,27,.3);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;margin-top:14px}
+  .eta .icn{font-family:var(--disp);font-weight:700;font-size:26px;color:var(--amber);line-height:1}
+  .eta .k{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--amber);font-weight:700}
+  .eta .v{font-family:var(--disp);font-weight:700;font-size:23px;color:var(--ink);letter-spacing:.3px}
+  /* fuel */
+  .fuel{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .fuel .fh{background:var(--steel-soft);padding:10px 14px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--steel);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .fuel .fh span{font-family:var(--mono);letter-spacing:0;text-transform:none;color:var(--muted);font-weight:400}
+  .frow{display:grid;grid-template-columns:1.4fr 1fr 1fr;align-items:center;padding:11px 14px;border-top:1px solid var(--line-soft);font-size:14px}
+  .frow:first-of-type{border-top:none}
+  .frow .fn{font-weight:600}
+  .frow .fn small{display:block;font-weight:400;color:var(--faint);font-size:11px;letter-spacing:.2px}
+  .frow .fl{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
+  .frow .fc{font-family:var(--mono);font-size:14px;font-weight:700;text-align:right}
+  .frow.best{background:var(--go-soft)}
+  .frow.best .fc{color:var(--go)}
+  .pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--go);background:#fff;border:1px solid rgba(30,110,85,.3);border-radius:20px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+  /* AI chip */
+  .aichip{margin-top:12px;border:1px dashed rgba(44,85,102,.45);background:var(--steel-soft);border-radius:11px;padding:13px 15px;font-size:13.5px;color:var(--steel);display:flex;gap:11px;align-items:flex-start;animation:fade .3s}
+  .aichip .sp{width:16px;height:16px;border:2px solid rgba(44,85,102,.3);border-top-color:var(--steel);border-radius:50%;animation:sp .8s linear infinite;flex-shrink:0;margin-top:2px}
+  .aichip .dot{width:9px;height:9px;border-radius:50%;background:var(--go);flex-shrink:0;margin-top:5px}
+  .aichip b{color:var(--ink)}
+  .aichip .lab{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--steel);display:block;margin-bottom:3px;font-weight:700}
+  .btn{font-family:var(--disp);font-weight:700;font-size:16px;letter-spacing:.3px;padding:13px 26px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:10px}
+  .btn:hover{background:var(--amber);border-color:var(--amber)}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--surface-2);color:var(--ink)}
+  .btn .ar{font-family:var(--body);font-size:18px}
+  .actions{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}
+  /* match */
+  .needbar{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:12px;background:var(--steel-soft);border:1px solid rgba(44,85,102,.28);margin-bottom:14px}
+  .needbar .icn{font-family:var(--disp);font-weight:700;font-size:26px;color:var(--steel);line-height:1}
+  .needbar .nt{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--steel);font-weight:700}
+  .needbar .nv{font-family:var(--disp);font-weight:700;font-size:21px;color:var(--ink);letter-spacing:.3px}
+  .classnote{font-size:13.5px;color:var(--muted);background:var(--surface-2);border-radius:11px;padding:14px 16px;margin-bottom:14px;border:1px solid var(--line-soft)}
+  .classnote b{color:var(--ink)}
+  .matchsum{display:flex;gap:12px;flex-wrap:wrap}
+  .ms{flex:1;min-width:150px;text-align:center;padding:18px 10px;border-radius:12px;border:1px solid var(--line)}
+  .ms.ok{background:var(--go-soft);border-color:rgba(30,110,85,.3)}
+  .ms .big{font-family:var(--disp);font-weight:700;font-size:40px;line-height:1}
+  .ms.ok .big{color:var(--go)}
+  .ms.no .big{color:var(--faint)}
+  .ms .cap{font-size:12px;color:var(--muted);margin-top:4px}
+  /* offers */
+  .carrier{border:1px solid var(--line);border-radius:12px;padding:16px 18px;cursor:pointer;transition:.18s;position:relative;background:var(--surface)}
+  .carrier+.carrier{margin-top:11px}
+  .carrier:hover{border-color:var(--muted)}
+  .carrier.sel{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+  .carrier .ch{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .trucks-badge{display:inline-flex;align-items:center;gap:7px;margin:8px 0 4px;padding:6px 13px;border-radius:8px;background:var(--steel-soft);border:1px solid rgba(44,85,102,.25);font-family:var(--disp);font-weight:600;font-size:17px;letter-spacing:.4px;color:var(--steel)}
+  .trucks-badge .trucks-ico{color:var(--steel);font-size:14px}
+  .carrier .cn{font-family:var(--disp);font-weight:600;font-size:19px;letter-spacing:.3px}
+  .carrier .pr{font-family:var(--mono);font-weight:700;font-size:17px;white-space:nowrap}
+  .carrier .spec{font-size:12.5px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  .carrier .spec b{color:var(--ink);font-weight:600}
+  .scores{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+  .sc{flex:1;min-width:96px;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:9px;padding:8px 10px;text-align:center}
+  .sc .scv{font-family:var(--disp);font-weight:700;font-size:19px;line-height:1}
+  .sc .scl{font-size:10px;letter-spacing:.4px;color:var(--muted);margin-top:2px}
+  .sc.safe .scv{color:var(--go)} .sc.like .scv{color:var(--amber)} .sc.time .scv{color:var(--steel)}
+  .tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .tag{font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line-soft)}
+  .tag.fast{background:var(--go-soft);color:var(--go);border-color:rgba(30,110,85,.25)}
+  .tag.cls{background:var(--steel-soft);color:var(--steel);border-color:rgba(44,85,102,.25);font-family:var(--mono);letter-spacing:.3px}
+  .rec{position:absolute;top:-10px;left:16px;background:var(--amber);color:#fff;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:6px}
+  .pick{margin-top:11px;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:600;color:var(--faint)}
+  .carrier.sel .pick{color:var(--amber)}
+  .loader{text-align:center;padding:42px 0}
+  .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--amber);border-radius:50%;margin:0 auto 16px;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .loader .lt{font-family:var(--disp);font-weight:600;font-size:18px;letter-spacing:.4px}
+  .loader .ls{font-size:13px;color:var(--muted);margin-top:4px;font-family:var(--mono)}
+  /* booking summary + invoice */
+  .sum{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;font-size:14px}
+  .sum dt{color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:600;align-self:center}
+  .sum dd{font-weight:500}
+  .sum dd .m{font-family:var(--mono)}
+  .paynote{margin-top:16px;padding:13px 16px;background:var(--amber-soft);border:1px solid rgba(221,84,27,.3);border-radius:11px;font-size:13px;color:#8a3a13;display:flex;gap:10px;align-items:flex-start}
+  .paynote b{color:var(--stop)}
+  .invoice{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+  .inv-h{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 20px;background:var(--ink);color:var(--paper)}
+  .inv-h .il{font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:.6px}
+  .inv-h .ist{font-family:var(--mono);font-size:11px;color:#cfc9bb;margin-top:2px}
+  .inv-h .ino{font-family:var(--mono);font-size:12px;text-align:right;color:#cfc9bb}
+  .inv-h .ino b{display:block;color:#fff;font-size:14px}
+  .inv-b{padding:18px 20px}
+  .inv-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:13.5px;border-bottom:1px dashed var(--line-soft)}
+  .inv-line .ll{color:var(--muted)}
+  .inv-line .lv{font-weight:600;text-align:right}
+  .inv-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;margin-top:6px}
+  .inv-total .tl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .inv-total .tv{font-family:var(--mono);font-weight:700;font-size:22px}
+  .inv-status{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:5px 11px;border-radius:20px;background:var(--amber-soft);color:#8a3a13;border:1px solid rgba(221,84,27,.3)}
+  .inv-status.paid{background:var(--go-soft);color:var(--go);border-color:rgba(30,110,85,.3)}
+  .inv-status .d{width:8px;height:8px;border-radius:50%;background:currentColor}
+  .booked-hero{text-align:center;padding:14px 0 6px}
+  .check{width:62px;height:62px;border-radius:50%;background:var(--go);color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 14px;font-family:var(--disp);font-weight:700}
+  /* live tracker */
+  .trk-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .trk-status{font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
+  .live{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--stop);font-weight:700}
+  .live .ld{width:8px;height:8px;border-radius:50%;background:var(--stop);animation:pulse 1.4s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(168,51,31,.35)}50%{box-shadow:0 0 0 6px rgba(168,51,31,0)}}
+  .upd{font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .pbar{height:10px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line-soft);overflow:hidden;margin:6px 0 4px}
+  .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--go),var(--amber));transition:width .9s ease}
+  .pmeta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:14px}
+  .log{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:6px;max-height:230px;overflow:auto}
+  .logline{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:13px;animation:fade .4s}
+  .logline .lt{font-family:var(--mono);font-size:11px;color:var(--steel);font-weight:700;white-space:nowrap;width:62px;flex-shrink:0}
+  .logline .lx{color:var(--ink)} .logline .lx small{display:block;color:var(--faint);font-size:11px}
+  .logline.now .lt{color:var(--amber)}
+  .moat{margin-top:16px;padding:14px 16px;background:var(--steel-soft);border:1px solid rgba(44,85,102,.25);border-radius:11px;font-size:13px;color:var(--steel);display:flex;gap:10px;align-items:flex-start}
+  .moat b{font-weight:700}
+  @media(max-width:680px){.grid2,.grid3,.routefacts,.cargo-row{grid-template-columns:1fr 1fr 1fr}h2.title{font-size:26px}.role{display:none}.step{min-width:0;flex:1 1 40%}.frow{grid-template-columns:1.3fr .8fr .9fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark"><svg viewBox="219 93 310 483" aria-hidden="true"><path d="M219 93 H317 V494 H529 V576 H219 Z" fill="#F96E43"/><g fill="#fff"><rect x="258" y="134" width="20" height="70"/><rect x="258" y="263" width="20" height="71"/><rect x="258" y="393" width="20" height="71"/><rect x="258" y="525" width="70" height="20"/><rect x="396" y="525" width="70" height="20"/></g></svg></div>
+      <div><h1>LINTAS</h1><div class="sub">Heavy freight carrier sourcing</div></div>
+    </div>
+    <div class="who">
+      <div class="role">Signed in as<b>PT Sentosa Mining · Budi</b></div>
+      <button class="switch" type="button" onclick="alert('Mock: sign out and return home. In the app, this clears the session.')" style="border:1px solid var(--line);background:transparent;cursor:pointer">Sign out</button>
+    </div>
+  </div>
+  <div class="steps" id="stepper">
+    <div class="step" data-s="1"><div class="n">1</div><div class="lbl">Route</div></div>
+    <div class="step" data-s="2"><div class="n">2</div><div class="lbl">Cargo</div></div>
+    <div class="step" data-s="3"><div class="n">3</div><div class="lbl">Sourcing</div></div>
+    <div class="step" data-s="4"><div class="n">4</div><div class="lbl">Booking</div></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- STEP 1: RUTE -->
+  <section class="screen" id="s1">
+    <h2 class="title">Shipping route</h2>
+    <p class="lede">Choose the pickup and destination.</p>
+    <div class="card">
+      <div class="sectit"><span class="ix">A</span> Origin point</div>
+      <div class="grid3 row-mb">
+        <div class="field"><label>Origin province</label><select id="provFrom"></select></div>
+        <div class="field"><label>Regency / city</label><select id="kabFrom"></select></div>
+        <div class="field"><label>City / location</label><select id="kotaFrom"></select></div>
+      </div>
+      <div class="sectit"><span class="ix">B</span> Destination point</div>
+      <div class="grid3 row-mb">
+        <div class="field"><label>Destination province</label><select id="provTo"></select></div>
+        <div class="field"><label>Regency / city</label><select id="kabTo"></select></div>
+        <div class="field"><label>City / location</label><select id="kotaTo"></select></div>
+      </div>
+      <div class="grid2 row-mb">
+        <div class="field"><label>Shipping date</label><input id="f-date" type="date" value="2026-07-12"></div>
+        <div class="field"><label>Main road section</label><input id="f-road" readonly></div>
+      </div>
+
+      <div class="grid2 row-mb">
+        <div class="field">
+          <label>Precise pickup point (optional)</label>
+          <button type="button" class="btn ghost" style="padding:8px 14px;font-size:13px;margin-bottom:8px" onclick="pinPoint('pickup',this)">📍 Use my location</button>
+          <input id="f-pickup" placeholder="Pickup landmark / address, e.g. Warehouse B, next to the gas station">
+        </div>
+        <div class="field">
+          <label>Precise drop-off point (optional)</label>
+          <button type="button" class="btn ghost" style="padding:8px 14px;font-size:13px;margin-bottom:8px" onclick="pinPoint('dropoff',this)">📍 Use my location</button>
+          <input id="f-dropoff" placeholder="Destination landmark / address (optional)">
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:-4px">The driver needs this to reach the right gate, not just the right city.</p>
+
+      <label style="display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px">Route map &amp; road availability</label>
+      <div class="mapwrap">
+        <span class="maptag">▲ Route map</span>
+        <svg id="map" viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="420" height="210" fill="#cfe0e4"/>
+          <g id="land"></g>
+          <g id="routeLayer"></g>
+          <g id="pinLayer"></g>
+        </svg>
+        <div id="mapBadge" style="display:none"><span id="mapBadgeTxt"></span></div>
+      </div>
+
+      <div id="routeStatus" class="route-status ok">
+        <span id="routeStatusIcon">✓</span>
+        <div>
+          <div id="routeStatusTitle">Road route available</div>
+          <div id="routeStatusSub" class="route-status-sub">This route can be used by heavy road vehicles</div>
+        </div>
+      </div>
+
+      <div class="routefacts" style="grid-template-columns:1fr 1fr">
+        <div class="rf"><div class="k">Road distance</div><div class="v"><span class="m" id="rfKm">—</span></div></div>
+        <div class="rf"><div class="k">ETA</div><div class="v" id="etaDays">—</div></div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">Estimates may change with weather and road conditions.</p>
+      <div id="rfFrom" style="display:none"></div>
+      <div id="rfTo" style="display:none"></div>
+      <div id="rfTerr" style="display:none"></div>
+
+      <div class="actions" style="justify-content:flex-end">
+        <button class="btn" onclick="go(2)">Next: cargo <span class="ar">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: BARANG -->
+  <section class="screen" id="s2">
+    <h2 class="title">What are you moving?</h2>
+    <p class="lede">Enter the cargo name. Lintas automatically detects the cargo type, whether unit or bulk, and chooses the fleet class needed. That is used to find the right carrier.</p>
+    <div class="card">
+      <div class="field row-mb">
+        <label>Cargo name / type</label>
+        <input id="f-cargo" value="Excavator Komatsu PC300" oninput="onCargoName()" placeholder="e.g. excavator, genset, sand, coal, 40ft container...">
+      </div>
+      <div id="aiBox"></div>
+      <div id="cargo-rows"></div>
+      <button class="btn-add-row" id="addRowBtn" onclick="addCargoRow()">+ Add cargo row</button>
+      <hr class="cargo-sep">
+      <div class="tot-grid">
+        <div><div class="tot-n" id="tot-berat">—</div><div class="tot-l">Total weight</div></div>
+        <div><div class="tot-n" id="tot-vol">—</div><div class="tot-l">Total volume</div></div>
+        <div><div class="tot-n" id="tot-koli">—</div><div class="tot-l">Total packages</div></div>
+      </div>
+      <div class="field" style="max-width:220px;margin-top:16px;margin-bottom:4px">
+        <label>Number of trucks</label>
+        <input id="f-trucks" inputmode="numeric" value="1" oninput="onTrucks(this)">
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:0">Need more than one truck? <b>One carrier</b> provides all of them (total = truck count x price per truck).</p>
+      <div id="searchReason" style="font-size:12px;color:var(--muted);margin-top:14px;display:none"></div>
+      <div class="actions">
+        <button class="btn ghost" onclick="go(1)">← Route</button>
+        <button class="btn" id="searchBtn" onclick="runMatch()">Find fleet <span class="ar">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: PENAWARAN -->
+  <section class="screen" id="s3">
+    <h2 class="title">Fleet sourcing</h2>
+
+    <div id="matchLoad" class="card"><div class="loader"><div class="spin"></div><div class="lt">Preparing carrier options for you</div><div class="ls" id="matchMsg">Determining the fleet class needed...</div></div></div>
+
+    <div id="matchResult" style="display:none">
+      <div class="card" style="margin-bottom:14px">
+        <div class="needbar">
+          <div class="icn">◣</div>
+          <div><div class="nt">Fleet class needed</div><div class="nv" id="needClass">Lowbed / Trailer multi-axle</div></div>
+        </div>
+        <div class="classnote" style="margin-top:14px;margin-bottom:0">Only <b>Lintas-verified carriers</b> appear here. Reliability scores are calculated from completed shipments. New carriers are marked <b>"New, no history yet"</b> instead of receiving a made-up score. Prices below are <b>all-in estimates</b>; the final price locks when the carrier accepts.</div>
+        <div id="msOk" style="display:none"></div>
+        <div id="msNo" style="display:none"></div>
+      </div>
+      <div id="offerList"></div>
+      <div class="actions">
+        <button class="btn ghost" onclick="go(2)">← Cargo</button>
+        <button class="btn" id="toBookBtn" disabled onclick="go(4)">Continue to booking <span class="ar">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4: BOOKING -->
+  <section class="screen" id="s4">
+    <h2 class="title">Book now. 50% deposit, balance after delivery.</h2>
+    <p class="lede">Pay a 50% deposit at booking, then the remaining 50% after the cargo reaches the destination. Lintas pays the carrier from the funds you have paid.</p>
+    <div class="card">
+      <dl class="sum">
+        <dt>Cargo</dt><dd id="sumCargo">—</dd>
+        <dt>Route</dt><dd id="sumRoute">—</dd>
+        <dt>Distance</dt><dd><span class="m" id="sumKm">—</span></dd>
+        <dt>Fleet class</dt><dd id="sumClass">—</dd>
+        <dt>Carrier</dt><dd id="sumCarrier">—</dd>
+        <dt>Trucks</dt><dd id="sumTruck">—</dd>
+        <dt>ETA</dt><dd id="sumEta">—</dd>
+        <dt>Price</dt><dd><span class="m" id="sumPrice">—</span> all-in</dd>
+        <dt>Shipping date</dt><dd id="sumDate">—</dd>
+      </dl>
+      <div class="paynote"><span style="font-size:16px">◷</span><div><b>Payment flow.</b> You pay a <b>50% deposit upfront</b> at booking, then the balance <b>after delivery</b>. Lintas pays the carrier <b>only after</b> your payment is received.</div></div>
+    </div>
+    <div id="acceptPanel" class="card" style="display:none"></div>
+    <div class="actions" id="s4Actions">
+      <button class="btn ghost" onclick="go(3)">← Change fleet</button>
+      <button class="btn" onclick="confirmBooking()">Confirm order <span class="ar">→</span></button>
+    </div>
+  </section>
+
+  <!-- STEP 5: HASIL BOOKING -->
+  <section class="screen" id="s5">
+    <div id="s5confirmed" style="display:none">
+      <div class="booked-hero">
+        <div class="check">✓</div>
+        <h2 class="title">Order confirmed</h2>
+        <p class="lede" style="margin:0 auto 22px">The carrier has accepted your order. Unit position updates below, so you do not need to call and ask where the truck is.</p>
+      </div>
+
+      <div class="card">
+        <div class="trk-top">
+          <div class="trk-status"><span id="trkStatus">Preparing unit</span></div>
+          <div style="text-align:right">
+            <div class="live"><span class="ld"></span> Live</div>
+            <div class="upd" id="trkUpd">updated just now</div>
+          </div>
+        </div>
+        <div class="pbar"><i id="trkBar"></i></div>
+        <div class="pmeta"><span id="trkFromLbl">Origin</span><span id="trkPct">0%</span><span id="trkToLbl">Destination</span></div>
+
+        <div class="mapwrap" style="margin-top:6px">
+          <span class="maptag" id="trkCoord">●</span>
+          <svg id="trkMap" viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="420" height="210" fill="#cfe0e4"/>
+            <g id="trkLand"></g>
+            <path id="trkLine" fill="none" stroke="#1E6E55" stroke-width="3.5" stroke-linecap="round"/>
+            <g id="trkPins"></g>
+            <g id="trkTruck"><circle r="9" fill="#F96E43" stroke="#fff" stroke-width="2.5"/><text y="4" text-anchor="middle" font-size="10" fill="#fff" font-family="Inter">▶</text></g>
+          </svg>
+        </div>
+
+        <div class="log" id="trkLog"></div>
+      </div>
+
+      <div class="card">
+        <div id="invoice" class="invoice"></div>
+      </div>
+
+      <div class="card">
+        <div class="moat"><span style="font-size:17px">◆</span><div>Every completed shipment makes Lintas smarter. Real prices, timeliness, and each driver's reliability become data. <b>This fleet network is what competitors cannot copy.</b></div></div>
+      </div>
+    </div>
+    <div id="s5cancelled" style="display:none">
+      <div class="booked-hero">
+        <div class="check" style="background:var(--stop)">✕</div>
+        <h2 class="title">Order cancelled</h2>
+        <p class="lede" style="margin:0 auto 22px" id="s5cancelMsg">The carrier cannot take this order.</p>
+      </div>
+      <div class="card">
+        <div class="sectit"><span class="ix">!</span> Request summary</div>
+        <dl class="sum" id="s5csum"></dl>
+        <p style="font-size:12px;color:var(--muted);margin-top:16px">There is no charge. You can search for another carrier or edit the cargo details.</p>
+      </div>
+      <div class="actions" style="justify-content:center">
+        <button class="btn ghost" onclick="go(3)">← Search carriers again</button>
+      </div>
+    </div>
+    <div class="actions" style="justify-content:center">
+      <button class="btn ghost" onclick="reset()">Create new order</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- DATA: curated locations (Indonesia) ---------- */
+// Kalimantan-only (DECISIONS 3.1, decided 2026-06-01) — mirrors app/src/lib/locations.ts.
+const TREE={
+  'Kalimantan Timur':{
+    'Kota Balikpapan':['Pelabuhan Semayang (Balikpapan)','Kawasan Industri Kariangau'],
+    'Kota Samarinda':['Samarinda Kota'],
+    'Kota Bontang':['Bontang (kawasan industri)'],
+    'Kabupaten Kutai Kartanegara':['Tenggarong'],
+    'Kabupaten Kutai Timur':['Sangatta (tambang)']
+  },
+  'Kalimantan Selatan':{
+    'Kota Banjarmasin':['Pelabuhan Trisakti (Banjarmasin)'],
+    'Kota Banjarbaru':['Banjarbaru'],
+    'Kabupaten Tanah Bumbu':['Batulicin (tambang)']
+  },
+  'Kalimantan Tengah':{
+    'Kota Palangka Raya':['Palangka Raya'],
+    'Kabupaten Kotawaringin Timur':['Sampit (pelabuhan)']
+  },
+  'Kalimantan Barat':{
+    'Kota Pontianak':['Pelabuhan Dwikora (Pontianak)'],
+    'Kabupaten Ketapang':['Ketapang']
+  },
+  'Kalimantan Utara':{
+    'Kota Tarakan':['Tarakan']
+  }
+};
+const LOC={
+  'Pelabuhan Semayang (Balikpapan)':{lat:-1.27,lng:116.80,island:'Kalimantan'},
+  'Kawasan Industri Kariangau':{lat:-1.18,lng:116.79,island:'Kalimantan'},
+  'Samarinda Kota':{lat:-0.50,lng:117.15,island:'Kalimantan'},
+  'Bontang (kawasan industri)':{lat:0.13,lng:117.49,island:'Kalimantan'},
+  'Tenggarong':{lat:-0.40,lng:116.99,island:'Kalimantan'},
+  'Sangatta (tambang)':{lat:0.52,lng:117.54,island:'Kalimantan'},
+  'Pelabuhan Trisakti (Banjarmasin)':{lat:-3.32,lng:114.57,island:'Kalimantan'},
+  'Banjarbaru':{lat:-3.44,lng:114.83,island:'Kalimantan'},
+  'Batulicin (tambang)':{lat:-3.44,lng:115.97,island:'Kalimantan'},
+  'Palangka Raya':{lat:-2.21,lng:113.92,island:'Kalimantan'},
+  'Sampit (pelabuhan)':{lat:-2.53,lng:112.95,island:'Kalimantan'},
+  'Pelabuhan Dwikora (Pontianak)':{lat:-0.02,lng:109.34,island:'Kalimantan'},
+  'Ketapang':{lat:-1.85,lng:109.98,island:'Kalimantan'},
+  'Tarakan':{lat:3.31,lng:117.59,island:'Kalimantan'}
+};
+const ISLAND_ROAD={Kalimantan:'Trans-Kalimantan'};
+const ROAD_OVERRIDE={
+  'Kawasan Industri Kariangau|Samarinda Kota':'Ruas Balikpapan–Samarinda (Tol Balsam / Trans-Kalimantan)',
+  'Pelabuhan Semayang (Balikpapan)|Samarinda Kota':'Ruas Balikpapan–Samarinda (Tol Balsam / Trans-Kalimantan)',
+  'Samarinda Kota|Sangatta (tambang)':'Ruas Samarinda–Bontang–Sangatta (Trans-Kalimantan)'
+};
+
+/* ---------- STATE ---------- */
+const state={
+  mode:'unit', modeOverride:null, trucks:1,
+  bulkTon:0, bulkVol:0,
+  beratTon:0, beratKoli:0,
+  volVal:0, volUnit:'m³', volBerat:0,
+  panjangM:0, panjangQty:0, panjangBerat:0,
+  bookingResult:null, cancelReason:null,
+  cargoItems:[{jenis:'Unit',qty:1,weight:30000,p:1020,l:330,t:340}]
+};
+const JENIS_OPTS=['Unit','Set','Buah','Pallet','Kontainer'];
+const TRUK_EST_MAP={
+  lowbed:{name:'Lowbed / Trailer multi-axle',max:45,bak:[12,3.5,0.9]},
+  tronton:{name:'Tronton 6×2',max:20,bak:[9.5,2.4,2.2]},
+  fuso:{name:'Fuso Long',max:8,bak:[7.7,2.4,2.4]},
+  pickup:{name:'Pickup / Grandmax',max:1,bak:[2.2,1.6,1.2]},
+  dump_truck:{name:'Dump truck',max:24,bak:[5.6,2.3,1.4]},
+  tronton_dump:{name:'Tronton dump',max:30,bak:[6.5,2.4,1.6]},
+  flatbed:{name:'Flatbed / Tronton bak',max:25,bak:[9.5,2.4,0.6]},
+  tangki:{name:'Tanker truck',max:16,bak:[7.0,2.3,2.3]},
+  trailer_panjang:{name:'Long trailer',max:30,bak:[12.5,2.5,0.9]}
+};
+function renderCargo(){
+  const addBtn=$('addRowBtn');
+  if(state.mode!=='unit'){
+    if(addBtn)addBtn.style.display='none';
+    $('cargo-rows').innerHTML=renderMeasureFields(state.mode);
+    return;
+  }
+  if(addBtn)addBtn.style.display='';
+  $('cargo-rows').innerHTML=state.cargoItems.map((it,i)=>`
+    <div class="cargo-item">
+      <div class="cargo-row">
+        <div class="field"><label>Unit type</label>
+          <select data-row="${i}" data-field="jenis" onchange="onCargoChange(this)">
+            ${JENIS_OPTS.map(o=>`<option${it.jenis===o?' selected':''}>${o}</option>`).join('')}
+          </select></div>
+        <div class="field"><label>Quantity</label><input type="number" min="1" value="${it.qty}" data-row="${i}" data-field="qty" oninput="onCargoInput(this)"></div>
+        <div class="field"><label>Weight/unit (kg)</label><input type="number" min="0" value="${it.weight}" data-row="${i}" data-field="weight" oninput="onCargoInput(this)"></div>
+        <div class="field"><label>Length (cm) *</label><input type="number" min="0" value="${it.p}" data-row="${i}" data-field="p" oninput="onCargoInput(this)" placeholder="cm"></div>
+        <div class="field"><label>Width (cm) *</label><input type="number" min="0" value="${it.l}" data-row="${i}" data-field="l" oninput="onCargoInput(this)" placeholder="cm"></div>
+        <div class="field"><label>Height (cm) *</label><input type="number" min="0" value="${it.t}" data-row="${i}" data-field="t" oninput="onCargoInput(this)" placeholder="cm"></div>
+        <button class="btn-del" onclick="removeCargoRow(${i})" title="Remove">×</button>
+      </div>
+    </div>`).join('');
+}
+function onCargoInput(el){
+  state.cargoItems[+el.dataset.row][el.dataset.field]=+el.value;
+  updateSummary();validateGate();
+}
+function onCargoChange(el){
+  state.cargoItems[+el.dataset.row][el.dataset.field]=el.value;
+  updateSummary();validateGate();
+}
+function onMeasureInput(el){
+  state[el.dataset.field]=+el.value||0;
+  updateSummary();validateGate();
+}
+function onMeasureUnit(el){
+  state[el.dataset.field]=el.value;
+  updateSummary();
+}
+function addCargoRow(){
+  state.cargoItems.push({jenis:'Unit',qty:1,weight:0,p:0,l:0,t:0});
+  renderCargo();updateSummary();validateGate();
+}
+function removeCargoRow(i){
+  if(state.cargoItems.length<=1)return;
+  state.cargoItems.splice(i,1);
+  renderCargo();updateSummary();validateGate();
+}
+function updateSummary(){
+  if(state.mode!=='unit'){
+    const ton=v=>v>0?v.toLocaleString('id-ID',{maximumFractionDigits:1})+' ton':'—';
+    let berat='—',vol='—',koli='—';
+    if(state.mode==='curah'){berat=ton(state.bulkTon);vol=state.bulkVol>0?state.bulkVol.toLocaleString('id-ID',{maximumFractionDigits:2})+' m³':'—';}
+    else if(state.mode==='berat'){berat=ton(state.beratTon);koli=state.beratKoli>0?state.beratKoli.toLocaleString('id-ID'):'—';}
+    else if(state.mode==='volume'){vol=state.volVal>0?state.volVal.toLocaleString('id-ID',{maximumFractionDigits:2})+' '+state.volUnit:'—';berat=ton(state.volBerat);}
+    else if(state.mode==='panjang'){berat=ton(state.panjangBerat);koli=state.panjangQty>0?state.panjangQty.toLocaleString('id-ID')+' btg':'—';}
+    $('tot-berat').textContent=berat;$('tot-vol').textContent=vol;$('tot-koli').textContent=koli;
+    return;
+  }
+  const its=state.cargoItems;
+  const beratKg=its.reduce((s,it)=>s+it.qty*it.weight,0);
+  const vol=its.reduce((s,it)=>s+it.qty*(it.p*it.l*it.t)/1e6,0);
+  const koli=its.reduce((s,it)=>s+it.qty,0);
+  $('tot-berat').textContent=beratKg>=1000?(beratKg/1000).toLocaleString('id-ID',{maximumFractionDigits:1})+' ton':beratKg.toLocaleString('id-ID')+' kg';
+  $('tot-vol').textContent=vol.toFixed(2)+' m³';
+  $('tot-koli').textContent=koli.toLocaleString('id-ID');
+}
+const $=id=>document.getElementById(id);
+
+/* ---------- helpers ---------- */
+const fmt=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+function haversine(a,b){const R=6371,dl=(b.lat-a.lat)*Math.PI/180,dn=(b.lng-a.lng)*Math.PI/180;
+  const x=Math.sin(dl/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dn/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));}
+const KM_OVERRIDE={ // Real road distances for main demo routes (winding roads are not straight lines).
+  'Pelabuhan Semayang (Balikpapan)|Samarinda Kota':115,'Kawasan Industri Kariangau|Samarinda Kota':110,
+  'Pelabuhan Semayang (Balikpapan)|Tenggarong':150,'Samarinda Kota|Tenggarong':40,
+  'Samarinda Kota|Bontang (kawasan industri)':120,'Samarinda Kota|Sangatta (tambang)':190,
+  'Pelabuhan Semayang (Balikpapan)|Bontang (kawasan industri)':230,
+  'Pelabuhan Trisakti (Banjarmasin)|Banjarbaru':35,'Pelabuhan Trisakti (Banjarmasin)|Batulicin (tambang)':280
+};
+function roadKm(a,b){return KM_OVERRIDE[a+'|'+b]||KM_OVERRIDE[b+'|'+a]||Math.round(haversine(LOC[a],LOC[b])*1.4/10)*10;}
+function proj(p){const x=(p.lng-108)/(119-108)*360+30,y=(p.lat-4)/(-4-4)*150+30;
+  return[Math.max(22,Math.min(398,x)),Math.max(20,Math.min(190,y))];}
+
+/* ---------- cascading selects ---------- */
+function fill(sel,arr,keep){sel.innerHTML=arr.map(o=>`<option>${o}</option>`).join('');if(keep&&arr.includes(keep))sel.value=keep;}
+function initSelects(){
+  const provs=Object.keys(TREE);
+  fill($('provFrom'),provs,'Kalimantan Timur');
+  fill($('provTo'),provs,'Kalimantan Timur');
+  syncFrom();syncTo();
+  // sensible defaults — a representative Kalimantan lane (Balikpapan industri → Samarinda).
+  // The exact pilot default lane is finalized when the first lane (DECISIONS 1.2) is decided.
+  $('kabFrom').value='Kota Balikpapan';onKabFrom();$('kotaFrom').value='Kawasan Industri Kariangau';
+  $('kabTo').value='Kota Samarinda';onKabTo();$('kotaTo').value='Samarinda Kota';
+  updateRoute();
+}
+function syncFrom(){fill($('kabFrom'),Object.keys(TREE[$('provFrom').value]));onKabFrom();}
+function onKabFrom(){fill($('kotaFrom'),TREE[$('provFrom').value][$('kabFrom').value]);}
+function syncTo(){fill($('kabTo'),Object.keys(TREE[$('provTo').value]));onKabTo();}
+function onKabTo(){fill($('kotaTo'),TREE[$('provTo').value][$('kabTo').value]);}
+['provFrom'].forEach(id=>$(id).addEventListener('change',()=>{syncFrom();updateRoute();}));
+['provTo'].forEach(id=>$(id).addEventListener('change',()=>{syncTo();updateRoute();}));
+$('kabFrom').addEventListener('change',()=>{onKabFrom();updateRoute();});
+$('kabTo').addEventListener('change',()=>{onKabTo();updateRoute();});
+$('kotaFrom').addEventListener('change',updateRoute);
+$('kotaTo').addEventListener('change',updateRoute);
+
+/* ---------- LAND silhouettes (stylised) ---------- */
+function drawLand(g){
+  g.innerHTML=`
+   <path d="M40 60 Q70 40 95 70 Q110 95 80 120 Q55 130 45 100 Z" fill="#d8d2c0" opacity=".9"/>
+   <path d="M150 150 Q200 120 250 150 Q270 175 220 195 Q175 200 150 175 Z" fill="#d8d2c0" opacity=".9"/>
+   <path d="M250 45 Q300 30 330 60 Q360 90 320 120 Q330 150 290 160 Q260 130 270 100 Q255 75 250 45 Z" fill="#ddd7c6"/>
+   <path d="M-10 168 Q70 150 130 166 T430 150 L430 215 L-10 215 Z" fill="#bcd2d8"/>`;
+}
+
+/* ---------- estimasi days ---------- */
+function estDays(km,cross){
+  if(cross)return[4,7];
+  if(km<150)return[1,1];
+  if(km<400)return[1,2];
+  if(km<700)return[2,3];
+  if(km<1200)return[3,5];
+  return[4,7];
+}
+
+/* ---------- update route view ---------- */
+function updateRoute(){
+  const from=$('kotaFrom').value, to=$('kotaTo').value;
+  state.from=from;state.to=to;
+  state.provFrom=$('provFrom').value;state.kabFrom=$('kabFrom').value;
+  state.provTo=$('provTo').value;state.kabTo=$('kabTo').value;
+  state.date=$('f-date').value;
+  const a=LOC[from],b=LOC[to];
+  const cross=a.island!==b.island;
+  state.cross=cross;
+  const km=roadKm(from,to);
+  state.km=km;
+  // road
+  const ov=ROAD_OVERRIDE[from+'|'+to];
+  const road=cross?('Lintas laut + '+ISLAND_ROAD[b.island]):(ov||ISLAND_ROAD[a.island]);
+  state.road=road;$('f-road').value=road;
+  // facts
+  $('rfFrom').textContent=from+' · '+state.kabFrom+', '+state.provFrom;
+  $('rfTo').textContent=to+' · '+state.kabTo+', '+state.provTo;
+  $('rfKm').textContent=cross?('±'+km+' km + ferry'):('±'+km+' km');
+  $('rfTerr').textContent=cross?(a.island+' → '+b.island+' (beda pulau)'):(a.island+' (satu pulau)');
+  // eta
+  const d=estDays(km,cross);state.etaDays=d;
+  $('etaDays').textContent=d[0]===d[1]?(d[0]+' days'):(d[0]+'–'+d[1]+' days');
+  // map
+  drawLand($('land'));drawRoute(a,b,cross);
+  const badge=$('mapBadge'),txt=$('mapBadgeTxt');
+  if(cross){badge.className='mapbadge no';txt.innerHTML='No direct road route · sea crossing required';}
+  else{badge.className='mapbadge ok';txt.innerHTML='Road route available · <span class="d">±'+km+' km</span>';}
+  // status bar
+  const rs=$('routeStatus'),rti=$('routeStatusIcon'),rtt=$('routeStatusTitle'),rts=$('routeStatusSub');
+  if(cross){rs.className='route-status no';rti.textContent='✕';rtt.textContent='No direct road route';rts.textContent='This route crosses islands and requires sea transport.';}
+  else{rs.className='route-status ok';rti.textContent='✓';rtt.textContent='Road route available';rts.textContent='This route can be used by heavy road vehicles · ±'+km+' km.';}
+}
+function drawRoute(a,b,cross){
+  const[ax,ay]=proj(a),[bx,by]=proj(b);
+  const cx=(ax+bx)/2,cy=Math.min(ay,by)-34;
+  const rl=$('routeLayer'),pl=$('pinLayer');
+  rl.innerHTML=cross
+    ?`<path d="M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}" fill="none" stroke="#A8331F" stroke-width="3.2" stroke-dasharray="2 7" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${cy+18}" r="10" fill="#A8331F"/><path d="M${cx-4} ${cy+14} l8 8 M${cx+4} ${cy+14} l-8 8" stroke="#fff" stroke-width="2"/>`
+    :`<path d="M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+      <path d="M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}" fill="none" stroke="#1E6E55" stroke-width="3.5" stroke-linecap="round"/>`;
+  pl.innerHTML=pin(ax,ay,'#1E1513',short($('kotaFrom').value),ay>110)+pin(bx,by,'#F96E43',short($('kotaTo').value),by>110);
+}
+function pin(x,y,c,label,below){
+  const ly=below?y+20:y-12, w=Math.max(46,label.length*6.2);
+  return`<g><rect x="${x-w/2}" y="${ly-12}" width="${w}" height="17" rx="5" fill="#FFFFFF"/>
+   <text x="${x}" y="${ly}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="600" fill="#1E1513">${label}</text>
+   <circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.6" fill="#FFFFFF"/></g>`;
+}
+function short(v){return v.replace(/ \(.*\)$/,'').replace('Pelabuhan ','').replace('Kawasan Industri ','KI ').replace(' Kota','').replace(' (site tambang)','');}
+
+/* ---------- AI cargo detection (classification: unit / heavy / volume / long / bulk) ---------- */
+const CARGO_RULES=[
+  {kw:['excavator','exca','pc','beko','bego'],cat:'Heavy equipment — Excavator',cls:'lowbed'},
+  {kw:['bulldozer','dozer','buldoser'],cat:'Heavy equipment — Bulldozer',cls:'lowbed'},
+  {kw:['loader','wheel loader'],cat:'Heavy equipment — Wheel loader',cls:'lowbed'},
+  {kw:['crane','derek'],cat:'Heavy equipment — Crane',cls:'lowbed'},
+  {kw:['grader','motor grader'],cat:'Heavy equipment — Grader',cls:'lowbed'},
+  {kw:['dump','dumptruck','adt'],cat:'Heavy equipment — Dump truck',cls:'lowbed'},
+  {kw:['genset','generator','trafo','transformer'],cat:'Mesin industri — Genset/Trafo',cls:'auto'},
+  {kw:['kontainer','container','peti kemas','40ft','20ft'],cat:'Kontainer',cls:'tronton'},
+  {kw:['pipa','baja','besi','plat','steel','beam','h-beam'],cat:'Material baja',cls:'tronton'},
+  {kw:['mesin','machine','unit'],cat:'Mesin / unit industri',cls:'auto'}
+];
+const CLS_LABEL={lowbed:'Lowbed / multi-axle trailer',tronton:'Tronton / trailer',fuso:'Fuso / CDD long',pickup:'Pickup / Grandmax',dump_truck:'Dump truck',tronton_dump:'Tronton dump',flatbed:'Flatbed / tronton bed',tangki:'Tanker truck',trailer_panjang:'Long trailer'};
+// Cargo measurement mode: each mode determines required fields and the fleet class sourced.
+const MODE_DEF={
+  unit:    {label:'Unit', cls:n=>unitClass(n)},
+  berat:   {label:'Heavy', cls:'flatbed', fields:[{k:'beratTon',l:'Total weight (ton)',req:true},{k:'beratKoli',l:'Quantity sacks / packages',req:false}]},
+  volume:  {label:'Volume', cls:'tangki', fields:[{k:'volVal',l:'Total volume',req:true,unit:['m³','liter']},{k:'volBerat',l:'Estimated weight (ton)',req:false}]},
+  panjang: {label:'Long', cls:'trailer_panjang', fields:[{k:'panjangM',l:'Length / piece (m)',req:true},{k:'panjangQty',l:'Quantity pieces',req:true},{k:'panjangBerat',l:'Total weight (ton)',req:false}]},
+  curah:   {label:'Bulk', cls:'tronton_dump', fields:[{k:'bulkTon',l:'Total tonnage (ton)',req:true},{k:'bulkVol',l:'Volume (m³)',req:false}]}
+};
+const MODE_KW={
+  panjang:['pipa','kabel','hollow','kayu','balok','tiang','beam','h-beam','girder','gelagar','rel','batang'],
+  volume:['minyak','solar','oli','bensin','cpo','cair','liquid','bbm','kimia','chemical','aspal'],
+  curah:['pasir','batu','kerikil','split','coal','coal','curah','tanah','ore','gandum','jagung','sawit','biji'],
+  berat:['scrap','baja','besi','plat','steel','semen','cement','beras','pupuk','karung','ingot','billet']
+};
+function unitClass(name){
+  const lc=(name||'').toLowerCase();
+  const r=CARGO_RULES.find(x=>x.kw.some(k=>lc.includes(k)));
+  return(r&&r.cls!=='auto')?r.cls:'tronton';
+}
+function clsForMode(mode,name){const c=MODE_DEF[mode].cls;return typeof c==='function'?c(name):c;}
+/* STUB: klasifikasi berbasis kata kunci (prioritas: panjang → volume → curah → berat → unit).
+   Async-ready — body bisa diganti `await fetch(...)`/LLM nanti, signature tetap. */
+async function classifyCargo(name){
+  const lc=(name||'').toLowerCase();
+  let mode='unit';
+  for(const m of ['panjang','volume','curah','berat']){
+    if(MODE_KW[m].some(k=>lc.includes(k))){mode=m;break;}
+  }
+  return{mode,suggestedClass:clsForMode(mode,name)};
+}
+let aiTimer=null;
+function onCargoName(){clearTimeout(aiTimer);aiTimer=setTimeout(applyClassification,350);}
+async function applyClassification(){
+  const name=$('f-cargo').value.trim();
+  state.cargo=name;
+  const auto=await classifyCargo(name);
+  state.autoMode=auto.mode;
+  const mode=(state.modeOverride&&MODE_DEF[state.modeOverride])?state.modeOverride:auto.mode;
+  state.mode=mode;
+  state.cls=clsForMode(mode,name);
+  const rule=CARGO_RULES.find(r=>r.kw.some(k=>name.toLowerCase().includes(k)));
+  state.cargoCat=mode==='unit'?(rule?rule.cat:'General cargo'):(MODE_DEF[mode].label+' cargo');
+  renderClassLine(name,auto);
+  renderCargo();updateSummary();validateGate();
+}
+function renderClassLine(name,auto){
+  const box=$('aiBox');
+  if(!name){box.innerHTML='';return;}
+  const overridden=state.modeOverride&&state.modeOverride!==auto.mode;
+  const opts=Object.keys(MODE_DEF).map(m=>`<option value="${m}"${state.mode===m?' selected':''}>${MODE_DEF[m].label}</option>`).join('');
+  box.innerHTML=`<div class="aichip" style="margin:0 0 14px"><div class="dot"></div><div>
+    <span class="lab">${overridden?'Changed manually':'✓ Auto-detected'}</span>
+    Detected: <b>${MODE_DEF[state.mode].label}</b> · fleet class: <b>${CLS_LABEL[state.cls]}</b>
+    <label style="margin-left:10px;font-size:13px;color:var(--steel)">Betulkan:
+      <select onchange="setMode(this.value)" style="font-family:var(--body);font-size:13px;padding:3px 7px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)">${opts}</select>
+    </label>
+  </div></div>`;
+}
+function setMode(m){state.modeOverride=m;applyClassification();}
+function renderMeasureFields(mode){
+  const def=MODE_DEF[mode], cols=def.fields.length>=3?'grid3':'grid2';
+  return `<div class="cargo-item"><div class="${cols}">`+def.fields.map(f=>{
+    if(f.unit)return `<div class="field"><label>${f.l}${f.req?' *':''}</label>
+        <div style="display:flex;gap:8px">
+          <input type="number" min="0" value="${state[f.k]||''}" data-field="${f.k}" oninput="onMeasureInput(this)" placeholder="${f.req?'required':'optional'}" style="flex:1">
+          <select data-field="volUnit" onchange="onMeasureUnit(this)" style="width:92px">${f.unit.map(u=>`<option${state.volUnit===u?' selected':''}>${u}</option>`).join('')}</select>
+        </div></div>`;
+    return `<div class="field"><label>${f.l}${f.req?' *':''}</label><input type="number" min="0" value="${state[f.k]||''}" data-field="${f.k}" oninput="onMeasureInput(this)" placeholder="${f.req?'required':'optional'}"></div>`;
+  }).join('')+`</div></div>`;
+}
+function validateGate(){
+  const btn=$('searchBtn'),reason=$('searchReason');
+  if(!btn)return;
+  let ok,msg='';
+  if(state.mode==='unit'){
+    ok=state.cargoItems.every(it=>it.qty>0&&it.weight>0&&it.p>0&&it.l>0&&it.t>0);
+    if(!ok)msg='Complete quantity, weight, and length/width/height for each cargo row first.';
+  }else{
+    const req=MODE_DEF[state.mode].fields.filter(f=>f.req);
+    ok=req.every(f=>state[f.k]>0);
+    if(!ok)msg='Lengkapi '+req.map(f=>f.l.toLowerCase()).join(' & ')+' dulu.';
+  }
+  btn.disabled=!ok;
+  if(reason){reason.textContent=msg;reason.style.display=ok?'none':'block';}
+}
+
+/* ---------- FLEET pool ---------- */
+const FLEET=[
+  {pt:'PT Anugrah Trans Berat',trucks:'Lowbed 3-axle',cls:'lowbed',maxTon:45,bak:[12,3.5,0.9],harga:13500000,selamat:99,suka:96,hari:'2 days',balas:'3 min',history:128,rec:true},
+  {pt:'PT Celebes Logistik',trucks:'Lowbed 4-axle',cls:'lowbed',maxTon:50,bak:[12.5,3.4,0.95],harga:14200000,selamat:98,suka:93,hari:'2 days',balas:'7 min',history:86},
+  {pt:'Borneo Heavy Haul',trucks:'Self-loader multi-axle',cls:'lowbed',maxTon:60,bak:[13,3.5,1.0],harga:16000000,selamat:99,suka:94,hari:'1 day',balas:'5 min',history:64},
+  {pt:'CV Sumber Fleet Kaltim',trucks:'Trailer 40ft (modified)',cls:'lowbed',maxTon:35,bak:[12.2,3.3,1.2],harga:10800000,selamat:96,suka:90,hari:'3 days',balas:'12 min',history:0},
+  {pt:'PT Nusantara Alat Berat',trucks:'Trailer multi-axle',cls:'lowbed',maxTon:40,bak:[12,3.3,1.0],harga:12900000,selamat:97,suka:92,hari:'2–3 days',balas:'9 min',history:41},
+  {pt:'PT Borneo Kargo',trucks:'Tronton 6×2',cls:'tronton',maxTon:20,bak:[9.5,2.4,2.2],harga:7200000,selamat:97,suka:91,hari:'2 days',balas:'8 min',history:73,rec:true},
+  {pt:'CV Mitra Angkutan',trucks:'Trailer 20ft',cls:'tronton',maxTon:24,bak:[6.1,2.4,2.4],harga:8100000,selamat:96,suka:89,hari:'2 days',balas:'15 min',history:0},
+  {pt:'PT Trans Wing Kalimantan',trucks:'Wingbox Tronton',cls:'tronton',maxTon:22,bak:[9.6,2.4,2.4],harga:7800000,selamat:98,suka:93,hari:'2 days',balas:'6 min',history:52},
+  {pt:'CV Jaya Logistik',trucks:'Fuso Long',cls:'fuso',maxTon:8,bak:[7.7,2.4,2.4],harga:3800000,selamat:95,suka:90,hari:'1–2 days',balas:'10 min',history:97,rec:true},
+  {pt:'PT Cepat Antar',trucks:'CDD Long',cls:'fuso',maxTon:5,bak:[6.0,2.0,2.2],harga:2900000,selamat:94,suka:88,hari:'1 day',balas:'6 min',history:33},
+  {pt:'PT Bumi Curah Logistik',trucks:'Tronton dump',cls:'tronton_dump',maxTon:30,bak:[6.5,2.4,1.6],harga:6900000,selamat:97,suka:90,hari:'2 days',balas:'9 min',history:58},
+  {pt:'CV Galian Makmur',trucks:'Tronton dump',cls:'tronton_dump',maxTon:28,bak:[6.2,2.4,1.5],harga:6400000,selamat:95,suka:88,hari:'2–3 days',balas:'14 min',history:0},
+  {pt:'PT Baja Trans Logistik',trucks:'Flatbed tronton',cls:'flatbed',maxTon:25,bak:[9.5,2.4,0.6],harga:7600000,selamat:97,suka:91,hari:'2 days',balas:'8 min',history:69,rec:true},
+  {pt:'CV Logam Jaya Angkutan',trucks:'Flatbed CDD',cls:'flatbed',maxTon:14,bak:[6.2,2.3,0.6],harga:5200000,selamat:95,suka:88,hari:'2 days',balas:'12 min',history:0},
+  {pt:'PT Tangki Nusantara',trucks:'Tanker truck 16 kL',cls:'tangki',maxTon:16,bak:[7.0,2.3,2.3],harga:8200000,selamat:98,suka:92,hari:'2 days',balas:'7 min',history:81,rec:true},
+  {pt:'CV Cairan Andalan',trucks:'Tanker truck 8 kL',cls:'tangki',maxTon:8,bak:[5.5,2.2,2.2],harga:5400000,selamat:95,suka:89,hari:'1–2 days',balas:'11 min',history:0},
+  {pt:'PT Lintas Panjang Kargo',trucks:'Long trailer 12m',cls:'trailer_panjang',maxTon:30,bak:[12.5,2.5,0.9],harga:9800000,selamat:98,suka:93,hari:'2–3 days',balas:'6 min',history:54,rec:true},
+  {pt:'CV Batang Sejahtera',trucks:'Flatbed extra-long',cls:'trailer_panjang',maxTon:24,bak:[12.0,2.4,0.8],harga:8700000,selamat:96,suka:90,hari:'3 days',balas:'13 min',history:0}
+];
+
+/* ---------- MATCH + sourcing ---------- */
+const OFFER_SORT=(a,b)=>(b.selamat+b.suka-b.harga/1e6*2)-(a.selamat+a.suka-a.harga/1e6*2);
+async function runMatch(){
+  await applyClassification();           // pastikan mode & kelas terkini (hindari race debounce)
+  if($('searchBtn').disabled)return;     // field mode valid belum valid
+  let w=0,qty=1;
+  if(state.mode==='unit'){
+    w=state.cargoItems.reduce((s,it)=>s+it.qty*it.weight,0)/1000;
+    qty=state.cargoItems.reduce((s,it)=>s+it.qty,0);
+    state.dim=state.cargoItems.map(it=>`${it.p}×${it.l}×${it.t} cm`).join(', ');
+  }else{
+    state.dim='';
+    if(state.mode==='curah')w=state.bulkTon;
+    else if(state.mode==='berat')w=state.beratTon;
+    else if(state.mode==='volume')w=state.volBerat;
+    else if(state.mode==='panjang')w=state.panjangBerat;
+  }
+  state.weight=w;state.qty=qty;state.cargo=$('f-cargo').value;
+  const cls=state.cls;
+  $('needClass').textContent=CLS_LABEL[cls];
+  const pool=FLEET.filter(f=>f.cls===cls&&f.maxTon>=w);
+  state.pool=pool;
+  $('msOk').textContent=pool.length;
+  $('msNo').textContent=(FLEET.length-pool.length)+12;
+  go(3);
+  const load=$('matchLoad'),res=$('matchResult'),msg=$('matchMsg');
+  load.style.display='block';res.style.display='none';
+  $('toBookBtn').disabled=true;state.carrier=null;
+  const msgs=['Determining the fleet class needed...','Filtering fleets that do not meet class or capacity...','Ranking the best carrier options for you...','Offers ready — cleaned up for easy comparison'];
+  let i=0;const t=setInterval(()=>{i++;if(i<msgs.length)msg.textContent=msgs[i];else{clearInterval(t);load.style.display='none';res.style.display='block';renderOffers();}},650);
+}
+function renderOffers(){
+  const list=$('offerList');
+  const pool=[...state.pool].sort(OFFER_SORT);
+  if(!pool.length){list.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">No matching carrier is available for this date. Try changing the shipping date or splitting the cargo into several units.</div>';$('toBookBtn').disabled=true;return;}
+  list.innerHTML=(state.trucks>1?`<div class="hint" style="margin-bottom:10px">Need <b>${state.trucks} trucks</b> — prices below are <b>per truck</b> (total = ${state.trucks}x). Only carriers with at least ${state.trucks} ready units appear.</div>`:'')+pool.map((f,i)=>{
+    const km=state.km, scaled=Math.round(f.harga*(0.7+km/900*0.6)/1000)*1000;
+    f._price=scaled;
+    const block=f.history>0
+      ?`<div class="scores">
+        <div class="sc safe"><div class="scv">${f.selamat}%</div><div class="scl">Safe delivery</div></div>
+        <div class="sc like"><div class="scv">${f.suka}%</div><div class="scl">Customer liked</div></div>
+        <div class="sc time"><div class="scv">${f.hari}</div><div class="scl">Delivery estimate</div></div>
+      </div>`
+      :`<div class="tags"><span class="tag">New, no history yet</span><span class="pill" style="margin-left:0">✓ Verified</span></div>`;
+    return`<div class="carrier" data-i="${i}" onclick="pick(this)">
+      ${i===0?'<div class="rec">Recommended</div>':''}
+      <div class="ch"><div class="cn">${f.pt}</div><div class="pr">${fmt(scaled)}</div></div>
+      <div class="trucks-badge"><span class="trucks-ico">◣</span>${f.trucks}</div>
+      <div class="spec"><span>Max <b>${f.maxTon} ton</b></span><span>Bed <b>${f.bak[0]}×${f.bak[1]}×${f.bak[2]} m</b></span></div>
+      ${block}
+      <div class="pick">○ Choose this carrier</div></div>`;
+  }).join('');
+}
+function pick(el){
+  document.querySelectorAll('.carrier').forEach(c=>{c.classList.remove('sel');c.querySelector('.pick').innerHTML='○ Choose this carrier';});
+  el.classList.add('sel');el.querySelector('.pick').innerHTML='● Selected';
+  const f=[...state.pool].sort(OFFER_SORT)[+el.dataset.i];
+  state.carrier=f;$('toBookBtn').disabled=false;
+}
+
+/* ---------- date helpers ---------- */
+function fmtDate(s){const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});}
+
+/* ---------- booking summary ---------- */
+function cargoSummaryText(){
+  const s=state;
+  if(s.mode==='unit')return s.cargo+' · '+s.qty+' unit × '+s.weight+' ton'+(s.cargoCat?(' ('+s.cargoCat+')'):'');
+  if(s.mode==='curah')return s.cargo+' · '+s.bulkTon+' ton (curah)'+(s.bulkVol>0?(' · '+s.bulkVol+' m³'):'');
+  if(s.mode==='berat')return s.cargo+' · '+s.beratTon+' ton'+(s.beratKoli>0?(' · '+s.beratKoli+' koli'):'');
+  if(s.mode==='volume')return s.cargo+' · '+s.volVal+' '+s.volUnit+(s.volBerat>0?(' · ±'+s.volBerat+' ton'):'');
+  if(s.mode==='panjang')return s.cargo+' · '+s.panjangQty+' pieces × '+s.panjangM+' m'+(s.panjangBerat>0?(' · '+s.panjangBerat+' ton'):'');
+  return s.cargo;
+}
+function fillSummary(){
+  const c=state.carrier, n=state.trucks;
+  $('sumCargo').textContent=cargoSummaryText();
+  $('sumRoute').textContent=state.from+' → '+state.to;
+  $('sumKm').textContent='±'+state.km+' km';
+  $('sumClass').textContent=CLS_LABEL[state.cls]+(n>1?(' · '+n+' trucks (1 carrier)'):'');
+  $('sumCarrier').textContent=c?c.pt:'—';
+  $('sumTruck').textContent=c?((n>1?(n+'× '):'')+c.trucks+' · max '+c.maxTon+' ton'):'—';
+  $('sumEta').textContent=c?c.hari:'—';
+  $('sumPrice').textContent=c?(fmt(c._price*n)+(n>1?(' ('+n+' × '+fmt(c._price)+')'):'')):'—';
+  $('sumDate').textContent=fmtDate(state.date);
+}
+/* precise pickup/drop-off pin (M9-era /kirim): try device geolocation, else just keep the note */
+function pinPoint(which,btn){
+  if(!navigator.geolocation){btn.insertAdjacentHTML('afterend','<span class="pill" style="margin-left:8px">Enter landmark only</span>');return;}
+  navigator.geolocation.getCurrentPosition(
+    function(){btn.outerHTML='<span class="pill">'+(which==='pickup'?'Pickup point locked ✓':'Drop-off point locked ✓')+'</span>';},
+    function(){btn.insertAdjacentHTML('afterend','<span class="pill" style="margin-left:8px">Enter landmark only</span>');},
+    {enableHighAccuracy:true,timeout:8000});
+}
+/* jumlah trucks (M9 multi-truck, single-carrier) */
+function onTrucks(el){
+  const n=Math.max(1,parseInt(el.value.replace(/[^\d]/g,''),10)||1);
+  state.trucks=n;
+}
+
+/* ---------- confirm booking -> carrier acceptance flow (confirm / cascade / cancel) ----------
+   NOTE: this visualizes the acceptance flow that is real and server-driven in the app (M3):
+   when the customer chooses, a pending Offer is sent to the dispatcher dashboard; trucks are
+   soft-locked; the countdown runs on the server, not this browser timer; decline/timeout
+   automatically cascades to the next-best carrier. This script only demonstrates that design flow. */
+let acceptTimer=null, cdTimer=null;
+function confirmBooking(){
+  // ====== demo script only; the real flow runs on the server, as noted above ======
+  const ACCEPT_CFG={
+    firstOutcome:'decline',  // decline = first carrier declines -> cascades -> accepted | accept = accepted immediately | cancel = declined, no replacement
+    countdownSecs:1800,      // jendela konfirmasi dispatcher (30 menit, = COUNTDOWN_SECONDS di app), ditampilkan mm:ss
+    respondAfterSecs:6       // demo: kapan balasan terjadwal muncul (di app, ini event nyata dari dispatcher / job timeout server)
+  };
+  state.acceptCfg=ACCEPT_CFG;
+  // Backup order: customer choice first, then the rest by offer ranking.
+  const sorted=[...state.pool].sort(OFFER_SORT);
+  state.acceptQueue=[state.carrier,...sorted.filter(f=>f!==state.carrier)];
+  $('s4Actions').style.display='none';
+  $('acceptPanel').style.display='block';
+  startAcceptance(0);
+}
+function fmtClock(s){const m=Math.floor(s/60),ss=s%60;return m+':'+String(ss).padStart(2,'0');}
+function startAcceptance(idx){
+  clearTimeout(acceptTimer);clearInterval(cdTimer);
+  const cfg=state.acceptCfg, c=state.acceptQueue[idx], isLast=idx>=state.acceptQueue.length-1;
+  let outcome='accept';
+  if(idx===0&&cfg.firstOutcome==='cancel')outcome='cancel';
+  else if(idx===0&&cfg.firstOutcome==='decline'&&!isLast)outcome='decline';
+  renderWaiting(c);
+  let n=cfg.countdownSecs;
+  const cd=$('cdNum');if(cd)cd.textContent=fmtClock(n);
+  cdTimer=setInterval(()=>{n--;const e=$('cdNum');if(e)e.textContent=fmtClock(Math.max(n,0));if(n<=0)clearInterval(cdTimer);},1000);
+  acceptTimer=setTimeout(()=>{
+    clearInterval(cdTimer);
+    if(outcome==='decline')renderReassign(idx);
+    else if(outcome==='cancel')cancelBooking(c.pt+' declined. No replacement carrier is available yet.');
+    else confirmAccepted(c);
+  },cfg.respondAfterSecs*1000);
+}
+function renderWaiting(c){
+  $('acceptPanel').innerHTML=`
+    <div class="needbar"><div class="icn">◷</div>
+      <div><div class="nt">Waiting for carrier confirmation</div><div class="nv">${c.pt}</div></div></div>
+    <p style="font-size:13.5px;color:var(--muted);margin-top:12px">Waiting for carrier response, <b id="cdNum" style="font-family:var(--mono)">10:00</b>. The unit is held for you during this window.</p>
+    <div class="actions" style="margin-top:12px;justify-content:flex-end">
+      <button class="btn ghost" onclick="cancelBooking('You cancelled the order.')">Cancel order</button>
+    </div>`;
+}
+function renderReassign(idx){
+  const prev=state.acceptQueue[idx], next=state.acceptQueue[idx+1];
+  $('acceptPanel').innerHTML=`
+    <div class="paynote"><span style="font-size:16px">⇄</span><div><b>${prev.pt} is full.</b> Cascaded to the next carrier: <b>${next.pt}</b>.</div></div>
+    <div class="needbar" style="margin-top:12px"><div class="icn">◣</div>
+      <div><div class="nt">Replacement carrier</div><div class="nv">${next.pt}</div></div></div>
+    <div class="actions" style="margin-top:16px;justify-content:space-between">
+      <button class="btn ghost" onclick="cancelBooking('You cancelled the order.')">Cancel</button>
+      <button class="btn" onclick="acceptNext(${idx+1})">Accept ${next.pt} <span class="ar">→</span></button>
+    </div>`;
+}
+function acceptNext(idx){confirmAccepted(state.acceptQueue[idx]);}
+const DRIVERS=[
+  {n:'Pak Sugianto',hp:'0812-4421-7788'},{n:'Pak Rahmat',hp:'0813-5530-1192'},
+  {n:'Pak Yusuf',hp:'0852-9981-4410'},{n:'Pak Darmawan',hp:'0811-2207-6634'}
+];
+function mockDriver(c){
+  const d=DRIVERS[c.pt.length%DRIVERS.length];
+  const num=8000+(c.pt.length*37)%999;
+  const suf=String.fromCharCode(65+c.pt.length%26)+'Z';
+  return{...d,plat:'KT '+num+' '+suf};
+}
+function confirmAccepted(c){
+  clearTimeout(acceptTimer);clearInterval(cdTimer);
+  state.carrier=c;state.driver=mockDriver(c);state.bookingResult='confirmed';
+  const d=state.driver;
+  $('acceptPanel').innerHTML=`
+    <div class="route-status ok"><span>✓</span>
+      <div><div>Confirmed by ${c.pt}</div>
+      <div class="route-status-sub">${state.trucks>1?(state.trucks+' units '+c.trucks+' · '+state.trucks+' drivers (1 per truck)'):('Unit '+c.trucks+' · '+d.n+' ('+d.plat+')')}, preparing departure...</div></div></div>
+    <!-- M10: in-app chat to the chosen carrier — name-only; closes when the order settles/cancels -->
+    <div class="card" style="margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:600">Messages to carrier · ${c.pt}</span><button class="btn ghost sm" onclick="openCallSheet('${c.pt}')">📞 Call</button></div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin:6px 0">
+        <div style="align-self:center;font-size:12px;color:var(--muted)">📞 Voice call · 3 min · 08:48</div>
+        <div style="align-self:flex-end;max-width:80%"><div style="background:var(--amber-soft);border:1px solid #e5e0d8;border-radius:12px;padding:7px 11px;font-size:14px">Please let me know once it is moving.</div><div style="font-size:10px;color:var(--muted);text-align:right">You · 08:50</div></div>
+      </div>
+      <div style="display:flex;gap:8px"><input placeholder="Write a message..." style="flex:1" readonly><button class="btn" onclick="alert('Mock: send an in-app message to the carrier, name only, no phone number. The conversation closes after payment is complete.')">Send</button></div>
+    </div>`;
+  acceptTimer=setTimeout(()=>{go(5);},1400);
+}
+function cancelBooking(reason){
+  clearTimeout(acceptTimer);clearInterval(cdTimer);
+  state.bookingResult='cancelled';state.cancelReason=reason;
+  go(5);
+}
+/* ---------- Screen 5: hasil booking (dikonfirmasi / dibatalkan) ---------- */
+function summaryRows(withCarrier){
+  const c=state.carrier, d=state.driver;
+  const rows=[
+    ['Cargo', cargoSummaryText()],
+    ['Route', state.from+' → '+state.to],
+    ['Distance', '±'+state.km+' km'],
+    ['Fleet class', CLS_LABEL[state.cls]]
+  ];
+  if(withCarrier&&c){
+    rows.push(['Carrier', c.pt+(state.trucks>1?' (1 carrier · '+state.trucks+' units)':'')]);
+    rows.push(['Trucks', (state.trucks>1?(state.trucks+'× '):'')+c.trucks+' · max '+c.maxTon+' ton']);
+    if(d)rows.push(['Drivers', state.trucks>1?(state.trucks+' drivers (1 per truck)'):(d.n+' · '+d.plat)]);
+    rows.push(['ETA', c.hari]);
+    rows.push(['Price', fmt(c._price*state.trucks)+' all-in'+(state.trucks>1?(' ('+state.trucks+' × '+fmt(c._price)+')'):'')]);
+  }
+  rows.push(['Shipping date', fmtDate(state.date)]);
+  return rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+}
+function fillConfirmed(){
+  if(state.bookingResult==='cancelled'){
+    $('s5confirmed').style.display='none';
+    $('s5cancelled').style.display='block';
+    $('s5cancelMsg').textContent=state.cancelReason||'The carrier cannot take this order.';
+    $('s5csum').innerHTML=summaryRows(false);
+  }else{
+    $('s5cancelled').style.display='none';
+    $('s5confirmed').style.display='block';
+    buildInvoice('booking');
+    startTracker();
+  }
+}
+function buildInvoice(status){
+  const c=state.carrier;
+  state.invNo=state.invNo||('INV-LJ-'+(new Date(state.date)).getFullYear()+'-'+String(Math.floor(Math.random()*9000)+1000));
+  let badge,note;
+  if(status==='arrived'){
+    badge='<span class="inv-status"><span class="d"></span> Balance 50% due</span>';
+    note='Cargo has arrived. Please pay the remaining 50% to Lintas; the carrier is paid after your payment is received.';
+  }else{
+    badge='<span class="inv-status"><span class="d"></span> 50% deposit paid</span>';
+    note='The 50% deposit is paid at booking. The remaining 50% is billed after the cargo reaches the destination.';
+  }
+  $('invoice').innerHTML=`
+    <div class="inv-h">
+      <div><div class="il">INVOICE</div><div class="ist">Lintas · carrier sourcing</div></div>
+      <div class="ino">No.<b>${state.invNo}</b>${fmtDate(state.date)}</div>
+    </div>
+    <div class="inv-b">
+      <div class="inv-line"><span class="ll">Sender</span><span class="lv">PT Sentosa Mining</span></div>
+      <div class="inv-line"><span class="ll">Carrier</span><span class="lv">${c?c.pt:'—'} · ${state.trucks>1?(state.trucks+'× '):''}${c?c.trucks:''}</span></div>
+      <div class="inv-line"><span class="ll">Drivers</span><span class="lv">${state.trucks>1?(state.trucks+' drivers (1 per truck)'):(state.driver?(state.driver.n+' · '+state.driver.plat):'—')}</span></div>
+      <div class="inv-line"><span class="ll">Cargo</span><span class="lv">${cargoSummaryText()}</span></div>
+      <div class="inv-line"><span class="ll">Route</span><span class="lv">${short(state.from)} → ${short(state.to)} · ±${state.km} km</span></div>
+      <div class="inv-line"><span class="ll">Terms</span><span class="lv">50% deposit upfront, balance after delivery</span></div>
+      <div class="inv-total"><span class="tl">Total all-in${state.trucks>1?(' ('+state.trucks+' trucks)'):''}</span><span class="tv">${c?fmt(c._price*state.trucks):'—'}</span></div>
+      <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        ${badge}<span style="font-size:12px;color:var(--muted)">${note}</span>
+      </div>
+    </div>`;
+}
+let trkInt=null;
+function startTracker(){
+  if(trkInt)clearInterval(trkInt);
+  const a=LOC[state.from],b=LOC[state.to];
+  drawLand($('trkLand'));
+  const[ax,ay]=proj(a),[bx,by]=proj(b),cx=(ax+bx)/2,cy=Math.min(ay,by)-34;
+  $('trkLine').setAttribute('d',`M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}`);
+  $('trkPins').innerHTML=pin(ax,ay,'#1E1513',short(state.from),ay>110)+pin(bx,by,'#F96E43',short(state.to),by>110);
+  $('trkFromLbl').textContent=short(state.from);$('trkToLbl').textContent=short(state.to);
+  const path=$('trkLine'),len=path.getTotalLength();
+  const drv=state.driver?(state.driver.n+' ('+state.driver.plat+')'):'Driver';
+  const stages=[
+    {p:0,  t:'07:00',s:'Unit heading to pickup point',x:drv+' departed from the pool'},
+    {p:6,  t:'08:30',s:'Loading cargo',x:'Loading at '+short(state.from)},
+    {p:14, t:'09:30',s:'Departed',x:'Road documents issued · left '+short(state.from)},
+    {p:34, t:'12:00',s:'In transit',x:'Passing through '+(state.road.split('(')[0]).trim()},
+    {p:56, t:'15:00',s:'Resting & cargo check',x:'Rest area · lashing rechecked'},
+    {p:78, t:'18:30',s:'Approaching destination',x:'Entered '+state.kabTo},
+    {p:100,t:'21:00',s:'Arrived at destination',x:'Arrived at '+short(state.to)+' · cargo received'}
+  ];
+  $('trkLog').innerHTML='';
+  let i=0;
+  function step(){
+    const s=stages[i];
+    const pt=path.getPointAtLength(len*s.p/100);
+    $('trkTruck').setAttribute('transform',`translate(${pt.x},${pt.y})`);
+    $('trkBar').style.width=s.p+'%';
+    $('trkPct').textContent=s.p+'%';
+    $('trkStatus').textContent=s.s;
+    $('trkUpd').textContent='updated '+s.t;
+    $('trkCoord').textContent='● '+pt.x.toFixed(0)+', '+pt.y.toFixed(0);
+    document.querySelectorAll('.logline.now').forEach(e=>e.classList.remove('now'));
+    const row=document.createElement('div');row.className='logline now';
+    row.innerHTML=`<div class="lt">${s.t}</div><div class="lx">${s.s}<small>${s.x}</small></div>`;
+    $('trkLog').prepend(row);
+    if(s.p>=100){
+      clearInterval(trkInt);
+      buildInvoice('arrived');
+      setTimeout(()=>{$('trkStatus').innerHTML='Done ✓';},400);
+    }
+    i++;
+  }
+  step();
+  trkInt=setInterval(()=>{if(i<stages.length)step();else clearInterval(trkInt);},2600);
+}
+
+/* ---------- stepper / nav ---------- */
+function setStepper(n){document.querySelectorAll('#stepper .step').forEach(el=>{const s=+el.dataset.s;el.classList.remove('active','done');if(s<n)el.classList.add('done');else if(s===n)el.classList.add('active');});}
+function go(n){
+  if(n>4)document.querySelectorAll('#stepper .step').forEach(el=>el.classList.add('done'));else setStepper(n);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $('s'+n).classList.add('on');window.scrollTo({top:0,behavior:'smooth'});
+  if(n===4){fillSummary();resetAcceptPanel();}
+  if(n===5)fillConfirmed();
+}
+function resetAcceptPanel(){
+  clearTimeout(acceptTimer);clearInterval(cdTimer);
+  const p=$('acceptPanel');if(p){p.style.display='none';p.innerHTML='';}
+  const a=$('s4Actions');if(a)a.style.display='';
+}
+function reset(){if(trkInt){clearInterval(trkInt);trkInt=null;}clearTimeout(acceptTimer);clearInterval(cdTimer);state.invNo=null;state.carrier=null;state.driver=null;state.bookingResult=null;state.cancelReason=null;state.modeOverride=null;state.bulkTon=0;state.bulkVol=0;state.beratTon=0;state.beratKoli=0;state.volVal=0;state.volBerat=0;state.panjangM=0;state.panjangQty=0;state.panjangBerat=0;resetAcceptPanel();document.querySelectorAll('.carrier').forEach(c=>c.classList.remove('sel'));applyClassification();go(1);}
+$('f-date').addEventListener('change',()=>{state.date=$('f-date').value;});
+
+/* ---------- voice calling (mock) ---------- */
+// Real app rides Agora (token-scoped channel = the chat thread); name-only, never recorded
+// (metadata only). The sheet here is a static mock matching the app's in-call screen.
+function openCallSheet(name){document.getElementById('callName').textContent=name;document.getElementById('callSheet').style.display='flex';}
+function closeCallSheet(){document.getElementById('callSheet').style.display='none';}
+
+/* ---------- init ---------- */
+initSelects();renderCargo();updateSummary();validateGate();applyClassification();go(1);
+</script>
+<div id="callSheet" style="display:none;position:fixed;inset:0;z-index:1100;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(30,21,19,.92);color:#F5F3EF;padding:24px">
+  <div style="text-align:center">
+    <div style="font-size:13px;opacity:.7;letter-spacing:.04em;text-transform:uppercase">Voice call</div>
+    <div id="callName" style="font-family:var(--disp);font-size:26px;font-weight:700;margin:6px 0">—</div>
+    <div style="font-family:var(--mono,monospace);font-size:34px">00:08</div>
+  </div>
+  <div style="display:flex;gap:14px">
+    <button onclick="alert('Mock: mute microphone')" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:none;color:inherit;cursor:pointer"><span style="width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.16)">🎙️</span><span style="font-size:12px">Mute</span></button>
+    <button onclick="alert('Mock: speaker')" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:none;color:inherit;cursor:pointer"><span style="width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.16)">🔊</span><span style="font-size:12px">Speaker</span></button>
+    <button onclick="closeCallSheet()" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:none;color:inherit;cursor:pointer"><span style="width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#DC5028">📵</span><span style="font-size:12px">End</span></button>
+  </div>
+</div>
+</body>
+</html>

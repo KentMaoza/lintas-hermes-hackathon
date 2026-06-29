@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lintas · Driver Tasks — No Login</title>
+<meta name="description" content="Mock Lintas driver view, no login, using a dispatcher-issued code: confirm loading and delivery (POD), report issues, send location, and buffer location updates without signal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F3EF; --surface:#FFFFFF; --surface-2:#F0EDE8;
+    --ink:#1E1513; --muted:#6B6560; --faint:#7A7570;
+    --line:rgba(30,21,19,.13); --line-soft:rgba(30,21,19,.06);
+    --amber:#F96E43; --amber-soft:#FEE9E0;
+    --go:#1E6E55; --go-soft:#E2F0E9; --go-deep:#13503D;
+    --stop:#A8331F; --stop-soft:#F7E4DF;
+    --steel:#2C5566; --steel-soft:#E4ECEF;
+    --disp:'Inter',sans-serif; --body:'Lora',Georgia,serif; --mono:'Space Mono',monospace;
+    --r:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  button{font-family:inherit}
+
+  /* in-app header (header.app) — matches the app AppHeader (road-"L" glyph) */
+  header.app{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--line)}
+  .topbar{max-width:560px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:11px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .mark{width:34px;height:34px;border-radius:8px;background:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .mark svg{display:block;height:19px;width:auto}
+  .brand h1{font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:.3px;line-height:1}
+  .brand .sub{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);font-weight:600}
+
+  .wrap{max-width:560px;margin:0 auto;padding:0 20px 90px}
+
+  /* typography */
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:8px}
+  h2.title{font-family:var(--disp);font-weight:800;font-size:30px;letter-spacing:-.4px;line-height:1.06;margin-bottom:6px}
+  .lede{color:var(--muted);font-size:15px;margin-bottom:8px}
+
+  /* card */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .card+.card{margin-top:14px}
+
+  /* fields */
+  .field{margin-bottom:14px}
+  .field label{display:block;font-family:var(--disp);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+  .field input,.field select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-family:var(--disp);font-size:15px;color:var(--ink)}
+
+  /* buttons */
+  .btn{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.2px;padding:13px 24px;border-radius:11px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px}
+  .btn:hover{background:var(--amber);border-color:var(--amber);color:#fff}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--surface-2);border-color:var(--ink);color:var(--ink)}
+  .btn.block{width:100%}
+
+  /* pills / tags / notes / hint */
+  .pill{display:inline-block;font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--go);background:#fff;border:1px solid rgba(30,110,85,.3);border-radius:20px;padding:2px 8px}
+  .tag{font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line-soft);white-space:nowrap}
+  .note{font-family:var(--mono);font-size:12px;color:var(--faint);line-height:1.7}
+  .hint{font-size:13px;color:var(--muted);background:var(--steel-soft);border:1px solid rgba(44,85,102,.2);border-radius:11px;padding:12px 15px}
+  .hint b{color:var(--ink)}
+
+  /* driver-specific */
+  .rowtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .rowtop h3{font-family:var(--disp);font-weight:700;font-size:21px}
+  dl.spec{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px;margin:12px 0 14px}
+  dl.spec dt{font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px}
+  .buf{font-family:var(--mono);font-size:11px;color:var(--steel);margin-top:8px}
+  .offbar{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:11px;padding:10px 14px;margin-bottom:14px}
+  .offbar .lbl{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .switch{font-family:var(--disp);font-weight:700;font-size:12px;letter-spacing:.4px;text-transform:uppercase;padding:7px 14px;border-radius:9px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+  .switch.off{background:var(--stop);border-color:var(--stop);color:#fff}
+
+  /* Tasks | Messages two-tab shell (D-SUPIR-1) — mirrors the app .dtabs */
+  .dtabs{position:sticky;top:63px;z-index:30;background:var(--paper);border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:9px 16px}
+  .dtab{font-family:var(--disp);font-weight:700;font-size:13.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:22px;padding:8px 20px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:42px}
+  .dtab.on{background:var(--ink);color:var(--paper)}
+  .dtab .cnt{font-family:var(--mono);font-size:11px;font-weight:700;background:var(--amber);color:#fff;border-radius:20px;padding:1px 7px}
+  /* Messages list rows (WhatsApp-style) */
+  .crow{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:12px 6px;background:transparent;border:none;border-bottom:1px solid var(--line-soft);cursor:pointer}
+  .crow:hover{background:var(--surface-2)}
+  .av{width:46px;height:46px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:16px;color:#fff}
+  .av.sys{background:var(--ink)} .av.std{background:var(--steel)} .av.grp{background:var(--amber)}
+  .cmeta{flex:1;min-width:0} .cn{font-family:var(--disp);font-weight:700;font-size:15px}
+  .cp{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{min-width:19px;height:19px;padding:0 6px;border-radius:20px;background:var(--amber);color:#fff;font-family:var(--mono);font-weight:700;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+  .bub{max-width:80%;padding:7px 11px 5px;font-size:14.5px;border-radius:13px}
+  .bub.in{background:var(--surface);border:1px solid var(--line-soft);align-self:flex-start;border-radius:4px 13px 13px 13px}
+  .bub.out{background:var(--amber);color:#fff;align-self:flex-end;border-radius:13px 4px 13px 13px}
+  .bub .bn{display:block;font-family:var(--disp);font-weight:700;font-size:12px;color:var(--steel);margin-bottom:2px}
+  .demobar{max-width:560px;margin:14px auto 0;padding:0 20px}
+  .demobar .note{text-align:center}
+  @media(max-width:680px){ h2.title{font-size:24px} .topbar{padding:12px 16px} }
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark"><svg viewBox="219 93 310 483" aria-hidden="true"><path d="M219 93 H317 V494 H529 V576 H219 Z" fill="#F96E43"/><g fill="#fff"><rect x="258" y="134" width="20" height="70"/><rect x="258" y="263" width="20" height="71"/><rect x="258" y="393" width="20" height="71"/><rect x="258" y="525" width="70" height="20"/><rect x="396" y="525" width="70" height="20"/></g></svg></span>
+      <div><h1>LINTAS</h1><div class="sub">Driver tasks</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- D-SUPIR-1: Tasks | Messages tabs; Tasks is the default (POD/tracking is the lifecycle spine). -->
+<div class="dtabs" role="tablist">
+  <button class="dtab on" id="tab-tugas" role="tab" onclick="showTab('tugas')">Tasks</button>
+  <button class="dtab" id="tab-pesan" role="tab" onclick="showTab('pesan')">Messages<span class="cnt" id="pesanBadge">2</span></button>
+</div>
+
+<div class="wrap" id="panel-tugas">
+
+  <!-- driver context (no login — reached via the dispatcher's join code) -->
+  <div style="padding:24px 0 4px">
+    <div class="eyebrow">CV Karya Trans Kaltim</div>
+    <h2 class="title">Hi, Budi Santoso</h2>
+    <p class="lede">2 valid tasks. Confirm each step so the customer and dispatcher know your position.</p>
+  </div>
+
+  <!-- offline simulation bar — demonstrates Wave 4 offline-buffered ping sync -->
+  <div class="offbar">
+    <span class="lbl" id="netlbl">📶 Online, location sent live</span>
+    <button class="switch" id="netbtn" onclick="toggleNet()">Simulate offline</button>
+  </div>
+
+  <!-- JOB 1 — in transit -->
+  <div class="card" data-job="j1" data-state="in_transit">
+    <div class="rowtop">
+      <h3>Balikpapan → Samarinda</h3>
+      <span class="tag js-tag">In transit</span>
+    </div>
+    <dl class="spec">
+      <dt>Cargo</dt><dd>Excavator Komatsu PC200 · 22 ton</dd>
+      <dt>Unit</dt><dd>Lowbed KT 8123 AB</dd>
+      <dt>Pickup point</dt><dd>Gudang KIK Kariangau, pos 2 · <a href="https://maps.google.com/?q=-1.20,116.79" target="_blank" rel="noreferrer">Open Maps ↗</a></dd>
+      <dt>Drop-off point</dt><dd>Pabrik Palaran, gerbang timur · <a href="https://maps.google.com/?q=-0.55,117.18" target="_blank" rel="noreferrer">Open Maps ↗</a></dd>
+    </dl>
+
+    <div class="hint js-msg" style="margin-bottom:12px;display:none"></div>
+
+    <!-- primary actions (in transit) -->
+    <div class="js-actions">
+      <div class="btnrow">
+        <button class="btn" onclick="openForm('j1','pod')">Arrived at destination →</button>
+        <button class="btn ghost" onclick="openForm('j1','exception')">Report issue</button>
+      </div>
+      <!-- Trimmed (app parity): "Send location" shows only when auto-track is off; ferry/barge
+           (road-only v1) + "area tanpa sinyal" removed; "Stopover" stays. -->
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn ghost" onclick="sendLocation('j1')">Send location</button>
+        <button class="btn ghost" onclick="milestone('j1','Marked: stopover.')">Stopover</button>
+      </div>
+      <p class="buf js-buf" data-count="0" style="display:none"></p>
+    </div>
+
+    <!-- Chat + voice live in the Messages tab now (the standing carrier thread, D-SUPIR-2). -->
+    <div style="margin-top:12px;border-top:1px solid #e5e0d8;padding-top:12px">
+      <button class="btn ghost sm" onclick="showTab('pesan')">💬 Chat carrier</button>
+    </div>
+
+    <!-- POD form -->
+    <div class="js-form-pod" style="display:none">
+      <div class="field">
+        <label>Proof of delivery photo / POD (optional)</label>
+        <input type="file" accept="image/*" capture="environment">
+      </div>
+      <div class="btnrow">
+        <button class="btn" onclick="confirmPod('j1')">Confirm arrival</button>
+        <button class="btn ghost" onclick="closeForm('j1')">Cancel</button>
+      </div>
+    </div>
+
+    <!-- exception form -->
+    <div class="js-form-exception" style="display:none">
+      <div class="field">
+        <label>Issue type</label>
+        <select>
+          <option value="stuck">Stuck / traffic</option>
+          <option value="breakdown">Breakdown / damage</option>
+          <option value="washout">Road cut / flood</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Notes (optional)</label>
+        <input type="text" placeholder="e.g. tire burst at km 40">
+      </div>
+      <div class="btnrow">
+        <button class="btn" onclick="reportException('j1')">Send to dispatcher</button>
+        <button class="btn ghost" onclick="closeForm('j1')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOB 2 — assigned, awaiting load -->
+  <div class="card" data-job="j2" data-state="assigned">
+    <div class="rowtop">
+      <h3>Samarinda → Sangatta</h3>
+      <span class="tag js-tag">Assigned</span>
+    </div>
+    <dl class="spec">
+      <dt>Cargo</dt><dd>Heavy equipment · 18 ton</dd>
+      <dt>Unit</dt><dd>Fuso KT 9045 CD</dd>
+      <dt>Pickup point</dt><dd>Depo Samarinda Seberang · <a href="https://maps.google.com/?q=-0.53,117.13" target="_blank" rel="noreferrer">Open Maps ↗</a></dd>
+    </dl>
+
+    <div class="hint js-msg" style="margin-bottom:12px;display:none"></div>
+
+    <div class="js-actions">
+      <div class="btnrow">
+        <button class="btn" onclick="openForm('j2','load')">Cargo loaded →</button>
+        <button class="btn ghost" onclick="openForm('j2','exception')">Report issue</button>
+      </div>
+    </div>
+
+    <!-- load form -->
+    <div class="js-form-load" style="display:none">
+      <div class="field">
+        <label>Weighbridge tonnage (optional)</label>
+        <input type="number" inputmode="decimal" placeholder="e.g. 18">
+      </div>
+      <div class="field">
+        <label>Weighbridge photo (optional)</label>
+        <input type="file" accept="image/*" capture="environment">
+      </div>
+      <div class="btnrow">
+        <button class="btn" onclick="confirmLoaded('j2')">Confirm loaded</button>
+        <button class="btn ghost" onclick="closeForm('j2')">Cancel</button>
+      </div>
+    </div>
+
+    <div class="js-form-exception" style="display:none">
+      <div class="field">
+        <label>Issue type</label>
+        <select>
+          <option value="stuck">Stuck / traffic</option>
+          <option value="breakdown">Breakdown / damage</option>
+          <option value="washout">Road cut / flood</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Notes (optional)</label>
+        <input type="text" placeholder="e.g. waiting in the weighbridge queue">
+      </div>
+      <div class="btnrow">
+        <button class="btn" onclick="reportException('j2')">Send to dispatcher</button>
+        <button class="btn ghost" onclick="closeForm('j2')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- dispatcher contact (location only; never the customer's number — disintermediation 1.7) -->
+  <div class="card">
+    <p class="note" style="margin-bottom:10px">Need help or instructions? Contact the dispatcher.</p>
+    <a class="btn block" href="https://wa.me/6281100002222?text=Hi,%20I%20am%20a%20Lintas%20driver." target="_blank" rel="noreferrer">Contact dispatcher (WhatsApp)</a>
+  </div>
+</div>
+
+<!-- MESSAGES tab (D-SUPIR-2/3): the standing carrier thread + the Fleet group. Name-only, no login,
+     in-app only ("pesan terlihat saat aplikasi terbuka"). -->
+<div class="wrap" id="panel-pesan" style="display:none">
+
+  <!-- list view -->
+  <div id="msglist" style="padding-top:8px">
+    <p class="note" style="margin:6px 0 4px">Messages are visible while the app is open. There are no closed-app notifications.</p>
+    <button class="crow" onclick="openConvo('std')">
+      <span class="av std">CK</span>
+      <span class="cmeta"><span class="cn">CV Karya Trans Kaltim</span><span class="cp">Carrier</span></span>
+      <span class="badge">1</span>
+    </button>
+    <button class="crow" onclick="openConvo('grp')">
+      <span class="av grp">👥</span>
+      <span class="cmeta"><span class="cn">Fleet group</span><span class="cp">All drivers + dispatcher</span></span>
+      <span class="badge">1</span>
+    </button>
+  </div>
+
+  <!-- standing ekspedisi conversation (1:1, has the 📞 voice button) -->
+  <div id="convo-std" style="display:none">
+    <button class="btn ghost sm" onclick="closeConvo()" style="margin:10px 0">← All messages</button>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line-soft);padding-bottom:10px;margin-bottom:10px">
+        <b style="font-family:var(--disp)">CV Karya Trans Kaltim</b>
+        <button class="btn ghost sm" onclick="openCallSheet('CV Karya Trans Kaltim')">📞 Call</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin:8px 0">
+        <div class="note" style="align-self:center;font-size:12px">📞 Voice call · 1 min · 09:10</div>
+        <div class="bub in">Already at gate post 2.<span class="note" style="display:block;font-size:10px;margin-top:2px">09:14</span></div>
+        <div class="bub out">OK, enter from the right.<span class="note" style="display:block;font-size:10px;margin-top:2px;color:rgba(255,255,255,.85)">09:15</span></div>
+      </div>
+      <div style="display:flex;gap:8px"><input placeholder="Write a message..." style="flex:1" readonly><button class="btn" onclick="alert('Mock: send to the carrier in-app, no login, name only.')">Send</button></div>
+    </div>
+  </div>
+
+  <!-- Fleet group (the fleet group; no call button — D5 voice is 1:1) -->
+  <div id="convo-grp" style="display:none">
+    <button class="btn ghost sm" onclick="closeConvo()" style="margin:10px 0">← All messages</button>
+    <div class="card">
+      <div style="border-bottom:1px solid var(--line-soft);padding-bottom:10px;margin-bottom:10px"><b style="font-family:var(--disp)">Fleet group</b> <span class="note">· dispatcher + all drivers</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin:8px 0">
+        <div class="bub in"><span class="bn">CV Karya Trans Kaltim</span>Everyone meet at the depot at 7.<span class="note" style="display:block;font-size:10px;margin-top:2px">07:02</span></div>
+        <div class="bub in"><span class="bn">Drivers Andi</span>Ready, sir.<span class="note" style="display:block;font-size:10px;margin-top:2px">07:05</span></div>
+        <div class="bub out">On the way, sir. 10 minutes out.<span class="note" style="display:block;font-size:10px;margin-top:2px;color:rgba(255,255,255,.85)">07:06</span></div>
+      </div>
+      <div style="display:flex;gap:8px"><input placeholder="Write a message..." style="flex:1" readonly><button class="btn" onclick="alert('Mock: send to the fleet group, name only, no phone number.')">Send</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="demobar"><p class="note">Mock driver view, matching the app /supir/[code] screen: <b>Tasks | Messages</b> (D-SUPIR-1), the standing <b>carrier thread</b> (D-SUPIR-2), and <b>Fleet group</b> (D-SUPIR-3); no login, name only, in-app. Sample Kalimantan data.</p></div>
+
+<script>
+  /* D-SUPIR-1 tab shell: Tasks | Messages (Tasks default). Both panels exist; we toggle display. */
+  function showTab(t){
+    document.getElementById('panel-tugas').style.display = (t==='tugas')?'block':'none';
+    document.getElementById('panel-pesan').style.display = (t==='pesan')?'block':'none';
+    document.getElementById('tab-tugas').classList.toggle('on', t==='tugas');
+    document.getElementById('tab-pesan').classList.toggle('on', t==='pesan');
+    if(t==='pesan') closeConvo();
+  }
+  function openConvo(which){
+    document.getElementById('msglist').style.display='none';
+    document.getElementById('convo-std').style.display = (which==='std')?'block':'none';
+    document.getElementById('convo-grp').style.display = (which==='grp')?'block':'none';
+    // opening clears the Messages badge (mock: derived-on-read in the app)
+    var b=document.getElementById('pesanBadge'); if(b) b.style.display='none';
+  }
+  function closeConvo(){
+    document.getElementById('msglist').style.display='block';
+    document.getElementById('convo-std').style.display='none';
+    document.getElementById('convo-grp').style.display='none';
+  }
+
+  /* offline simulation: when "offline", a Send location is buffered locally and the
+     count shows; flipping back online flushes the buffer — mirrors the app (Wave 4). */
+  var online = true;
+  function toggleNet(){
+    online = !online;
+    var lbl=document.getElementById('netlbl'), btn=document.getElementById('netbtn');
+    if(online){
+      lbl.textContent='📶 Online, location sent live';
+      btn.textContent='Simulate offline'; btn.classList.remove('off');
+      flushAll();
+    } else {
+      lbl.textContent='📵 Offline, location saved on this phone first';
+      btn.textContent='Back online'; btn.classList.add('off');
+    }
+  }
+  function flushAll(){
+    document.querySelectorAll('.js-buf').forEach(function(buf){
+      var n=parseInt(buf.getAttribute('data-count'),10)||0;
+      if(n>0){
+        var card=buf.closest('[data-job]');
+        buf.setAttribute('data-count','0'); buf.style.display='none';
+        showMsg(card, n+' saved locations sent successfully.');
+      }
+    });
+  }
+
+  function card(id){ return document.querySelector('[data-job="'+id+'"]'); }
+  function showMsg(c,m){ var el=c.querySelector('.js-msg'); el.textContent=m; el.style.display='block'; }
+
+  function sendLocation(id){
+    var c=card(id);
+    if(online){ showMsg(c,'Location sent.'); return; }
+    var buf=c.querySelector('.js-buf');
+    var n=(parseInt(buf.getAttribute('data-count'),10)||0)+1;
+    buf.setAttribute('data-count',n);
+    buf.textContent='📡 '+n+' locations waiting for signal, sent automatically when online.';
+    buf.style.display='block';
+    showMsg(c,'Weak signal. Location saved and sent automatically when signal returns.');
+  }
+  function deadZone(id){ showMsg(card(id),'Marked: no-signal area.'); }
+  function milestone(id,m){ showMsg(card(id),m); }
+
+  function openForm(id,kind){
+    var c=card(id);
+    c.querySelector('.js-actions').style.display='none';
+    c.querySelector('.js-form-'+kind).style.display='block';
+  }
+  function closeForm(id){
+    var c=card(id);
+    c.querySelectorAll('[class^="js-form-"],[class*=" js-form-"]').forEach(function(f){f.style.display='none';});
+    c.querySelector('.js-actions').style.display='block';
+  }
+  function confirmLoaded(id){ setState(id,'In transit','Cargo recorded as loaded. Safe trip.'); }
+  function reportException(id){ closeForm(id); showMsg(card(id),'Issue sent to dispatcher and shown on the customer timeline.'); }
+  function confirmPod(id){
+    var c=card(id);
+    c.querySelector('.js-tag').textContent='Delivered';
+    c.querySelectorAll('[class^="js-form-"],[class*=" js-form-"]').forEach(function(f){f.style.display='none';});
+    c.querySelector('.js-actions').innerHTML='<span class="pill">Done ✓</span>';
+    showMsg(c,'Shipment complete. Thank you.');
+  }
+  function setState(id,tag,msg){
+    var c=card(id);
+    c.querySelector('.js-tag').textContent=tag;
+    closeForm(id);
+    // assigned → in_transit: swap the load action for the transit action set
+    c.querySelector('.js-actions').innerHTML=
+      '<div class="btnrow">'+
+        '<button class="btn" onclick="openForm(\''+id+'\',\'pod\')">Arrived at destination →</button>'+
+        '<button class="btn ghost" onclick="openForm(\''+id+'\',\'exception\')">Report issue</button>'+
+      '</div>'+
+      '<div class="btnrow" style="margin-top:10px">'+
+        '<button class="btn ghost" onclick="sendLocation(\''+id+'\')">Send location</button>'+
+        '<button class="btn ghost" onclick="deadZone(\''+id+'\')">No-signal area</button>'+
+      '</div>'+
+      '<p class="buf js-buf" data-count="0" style="display:none"></p>';
+    showMsg(c,msg);
+  }
+  // Voice calling (mock): the in-call sheet. Real app = Agora (channel = the chat thread), name-only,
+  // never recorded (metadata only). The driver is authed by the no-login join code, like the chat.
+  function openCallSheet(name){document.getElementById('callName').textContent=name;document.getElementById('callSheet').style.display='flex';}
+  function closeCallSheet(){document.getElementById('callSheet').style.display='none';}
+</script>
+<div id="callSheet" style="display:none;position:fixed;inset:0;z-index:1100;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(30,21,19,.92);color:#F5F3EF;padding:24px">
+  <div style="text-align:center">
+    <div style="font-size:13px;opacity:.7;letter-spacing:.04em;text-transform:uppercase">Voice call</div>
+    <div id="callName" style="font-family:var(--disp);font-size:26px;font-weight:700;margin:6px 0">—</div>
+    <div style="font-family:var(--mono,monospace);font-size:34px">00:08</div>
+  </div>
+  <div style="display:flex;gap:14px">
+    <button onclick="alert('Mock: mute microphone')" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:none;color:inherit;cursor:pointer"><span style="width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.16)">🎙️</span><span style="font-size:12px">Mute</span></button>
+    <button onclick="alert('Mock: speaker')" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:none;color:inherit;cursor:pointer"><span style="width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.16)">🔊</span><span style="font-size:12px">Speaker</span></button>
+    <button onclick="closeCallSheet()" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:none;color:inherit;cursor:pointer"><span style="width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#DC5028">📵</span><span style="font-size:12px">End</span></button>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lintas · Join the Carrier Fleet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F3EF; --surface:#FFFFFF; --surface-2:#F0EDE8;
+    --ink:#1E1513; --muted:#6B6560; --faint:#7A7570;
+    --line:rgba(30,21,19,.13); --line-soft:rgba(30,21,19,.06);
+    --amber:#F96E43; --amber-soft:#FEE9E0;
+    --go:#1E6E55; --go-soft:#E2F0E9;
+    --stop:#A8331F; --stop-soft:#F7E4DF;
+    --steel:#2C5566; --steel-soft:#E4ECEF;
+    --disp:'Inter',sans-serif; --body:'Lora',Georgia,serif; --mono:'Space Mono',monospace;
+    --r:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:780px;margin:0 auto;padding:0 20px 90px}
+  a{color:inherit}
+  header{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--line)}
+  .topbar{max-width:780px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .mark{width:34px;height:34px;border-radius:8px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:21px;letter-spacing:.5px}
+  .mark svg{display:block;height:19px;width:auto}
+  .brand h1{font-family:var(--disp);font-weight:700;font-size:23px;letter-spacing:.6px;line-height:1}
+  .brand .sub{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .who{display:flex;align-items:center;gap:14px}
+  .role{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:right}
+  .role b{display:block;color:var(--ink);font-size:12px;letter-spacing:.3px;text-transform:none;font-weight:600}
+  .switch{font-family:var(--mono);font-size:10.5px;letter-spacing:.5px;text-decoration:none;color:var(--steel);border:1px solid rgba(44,85,102,.3);padding:6px 10px;border-radius:8px;background:var(--steel-soft);white-space:nowrap}
+  .switch:hover{background:var(--steel);color:#fff}
+  /* progress dots — simpler/friendlier than numbered stepper */
+  .prog{display:flex;gap:7px;max-width:780px;margin:0 auto;padding:12px 20px 16px;align-items:center}
+  .pd{flex:1;height:6px;border-radius:20px;background:var(--line-soft);overflow:hidden}
+  .pd i{display:block;height:100%;width:0;background:var(--go);transition:width .4s}
+  .pd.active i{width:100%;background:var(--amber)}
+  .pd.done i{width:100%}
+  .pstep{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;padding-left:6px}
+  section.screen{display:none;animation:fade .35s ease}
+  section.screen.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:8px}
+  h2.title{font-family:var(--disp);font-weight:700;font-size:31px;letter-spacing:.4px;line-height:1.08;margin-bottom:6px}
+  .lede{color:var(--muted);font-size:15px;max-width:580px;margin-bottom:24px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .card+.card{margin-top:14px}
+  .hint{font-size:13px;color:var(--muted);background:var(--steel-soft);border:1px solid rgba(44,85,102,.2);border-radius:11px;padding:12px 15px;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start}
+  .hint .i{font-size:15px;flex-shrink:0;color:var(--steel)}
+  .hint b{color:var(--ink)}
+  .field label{display:block;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+  .field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-family:var(--body);font-size:15px;color:var(--ink);transition:.15s}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(30,21,19,.07)}
+  .row-mb{margin-bottom:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  /* truck picker */
+  .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .tcard{border:1px solid var(--line);border-radius:12px;padding:14px 15px;cursor:pointer;transition:.16s;background:var(--surface);position:relative}
+  .tcard:hover{border-color:var(--muted)}
+  .tcard.on{border-color:var(--amber);background:var(--amber-soft);box-shadow:0 0 0 3px var(--amber-soft)}
+  .tcard .tn{font-family:var(--disp);font-weight:600;font-size:18px;letter-spacing:.3px}
+  .tcard.add{display:flex;align-items:center;justify-content:center;gap:8px;border-style:dashed}
+  .tcard.add .tn{color:var(--steel);font-size:16px}
+  .tcard.add:hover{border-color:var(--steel);background:var(--steel-soft)}
+  .tcard .cnt{position:absolute;top:10px;right:10px;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:12px;line-height:1}
+  .tcard .tadd{font-family:var(--mono);font-size:10.5px;letter-spacing:.4px;color:var(--faint);margin-top:4px}
+  .tcard:hover .tadd{color:var(--steel)}
+  .tcard.on .tadd{color:var(--amber)}
+  .selected-units{margin-top:16px}
+  .unit{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:11px;background:var(--surface-2);animation:fade .3s}
+  .unit .uh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .unit .un{font-family:var(--disp);font-weight:600;font-size:18px}
+  .unit .rm{font-family:var(--mono);font-size:11px;color:var(--stop);cursor:pointer;border:none;background:none}
+  .uname{margin-bottom:10px}
+  .uname .field input{font-family:var(--disp);font-weight:600;font-size:16px}
+  .ug{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .ug2{display:grid;grid-template-columns:1fr 1.8fr;gap:10px;margin-top:10px}
+  .ug .field input,.ug2 .field input,.ug2 .field select{padding:9px 11px;font-size:14px}
+  .ug2 .field select{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-family:var(--body);color:var(--ink)}
+  .unithint{font-size:10.5px;color:var(--steel);font-family:var(--mono);margin-top:8px}
+  /* AI rate card */
+  .bigta{min-height:150px;resize:vertical;line-height:1.6}
+  .ratecard{margin-top:16px;border:1px solid rgba(44,85,102,.3);border-radius:12px;overflow:hidden;animation:fade .35s}
+  .rc-h{background:var(--steel);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+  .rc-h .rt{font-family:var(--disp);font-weight:600;font-size:16px;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
+  .rc-h .rcount{font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:20px}
+  .rrow{display:grid;grid-template-columns:1fr auto;gap:12px;padding:12px 16px;border-top:1px solid var(--line-soft);align-items:center;background:var(--surface)}
+  .rrow .rl{font-weight:600;font-size:14px}
+  .rrow .rl small{display:block;color:var(--faint);font-weight:400;font-size:11.5px;font-family:var(--mono)}
+  .rrow .rv{font-family:var(--mono);font-weight:700;font-size:15px;white-space:nowrap}
+  .rrow .rv .rv-tag{display:block;font-size:10px;color:var(--muted);font-weight:400;text-align:right}
+  .rc-hint{font-size:11px;color:var(--steel);font-family:var(--mono);padding:9px 16px 2px}
+  .ed{border-radius:5px;padding:0 4px;margin:0 -2px;outline:none;border-bottom:1px dashed var(--line);cursor:text;transition:background .12s,box-shadow .12s}
+  .ed:hover{background:var(--steel-soft);border-bottom-color:var(--steel)}
+  .ed:focus{background:#fff;border-bottom-style:solid;box-shadow:0 0 0 2px rgba(44,85,102,.35)}
+  .rrow .rl .ed.lbl{font-weight:600;display:inline-block}
+  .aiload{display:flex;align-items:center;gap:11px;margin-top:16px;padding:14px 16px;border:1px dashed rgba(44,85,102,.4);border-radius:12px;background:var(--steel-soft);font-size:13.5px;color:var(--steel)}
+  .aiload .sp{width:16px;height:16px;border:2px solid rgba(44,85,102,.3);border-top-color:var(--steel);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .quietai{font-size:11px;color:var(--faint);font-family:var(--mono);margin-top:10px}
+  /* structured pricing (Tier 2) */
+  .rc-group{border-top:1px solid var(--line-soft)}
+  .rg-h{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);padding:11px 16px 3px;background:var(--surface)}
+  .rc-warn{font-size:12px;color:var(--stop);background:var(--stop-soft);border-top:1px solid var(--line-soft);padding:9px 16px}
+  .rc-warn b{color:var(--stop)}
+  .rc-foot{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line-soft);background:var(--surface)}
+  .chip{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.3px;padding:2px 7px;border-radius:20px;white-space:nowrap}
+  .chip.ok{color:var(--muted);background:var(--surface-2)}
+  .chip.warn{color:var(--stop);background:var(--stop-soft);font-weight:700}
+  .chip.edited{color:var(--steel);background:var(--steel-soft)}
+  .chip-wrap{display:block;text-align:right;margin-top:4px}
+  .tag-nego{display:inline-block;font-family:var(--mono);font-size:9.5px;color:var(--amber);background:var(--amber-soft);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+  .flagnote{display:block;color:var(--stop);font-family:var(--mono);font-size:10.5px;margin-top:4px}
+  .advnote{display:block;color:var(--amber);font-family:var(--mono);font-size:10.5px;margin-top:3px}
+  .rrow.pi.flag{cursor:pointer}
+  .rrow.pi.flag:hover{background:var(--surface-2)}
+  .ri{font-family:var(--body);font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:var(--surface-2)}
+  .ri:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 2px rgba(44,85,102,.25);background:#fff}
+  .rl .ri{display:block}
+  .rl .ri.lbl{font-weight:600;width:100%;margin-bottom:6px}
+  .rl select.ri{width:100%}
+  .rv .ri.amt{font-family:var(--mono);font-weight:700;width:118px;text-align:right;display:inline-block}
+  .rv .rp{font-family:var(--mono);font-weight:700;margin-right:4px}
+  .rmrow{border:none;background:none;color:var(--stop);font-size:13px;cursor:pointer;margin-left:8px;opacity:.55}
+  .rmrow:hover{opacity:1}
+  .srcbox{display:flex;gap:11px;align-items:center;border:1px dashed var(--line);border-radius:11px;padding:12px 15px;margin-bottom:14px;cursor:pointer;background:var(--surface-2);transition:.15s}
+  .srcbox:hover{border-color:var(--steel);background:var(--steel-soft)}
+  .srcbox .i{font-size:16px;color:var(--steel);flex-shrink:0}
+  .srcbox b{font-size:13.5px;display:block}
+  .srcbox small{font-size:11.5px;color:var(--faint);font-family:var(--mono);display:block}
+  .aiload.warn{border-color:rgba(168,51,31,.4);color:var(--stop)}
+  /* upload / jaminan */
+  .uprow{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+  .upbox{flex:1;min-width:200px;border:1.5px dashed var(--line);border-radius:11px;padding:18px;text-align:center;cursor:pointer;transition:.16s;background:var(--surface-2)}
+  .upbox:hover{border-color:var(--steel);background:var(--steel-soft)}
+  .upbox.filled{border-style:solid;border-color:var(--go);background:var(--go-soft)}
+  .upbox .ic{font-size:24px;color:var(--steel)}
+  .upbox.filled .ic{color:var(--go)}
+  .upbox .ut{font-weight:600;font-size:14px;margin-top:6px}
+  .upbox .us{font-size:11.5px;color:var(--muted);margin-top:2px;font-family:var(--mono)}
+  .secure{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--go);background:var(--go-soft);border:1px solid rgba(30,110,85,.25);border-radius:10px;padding:11px 14px;margin-top:14px}
+  /* step 4 — multiple drivers */
+  #driverWrap .unit:first-child{margin-top:0}
+  .drvunit label{color:var(--steel)}
+  .adddrv{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed var(--line);background:var(--surface);color:var(--steel);font-family:var(--disp);font-weight:700;font-size:14px;letter-spacing:.8px;text-transform:uppercase;padding:13px;border-radius:12px;cursor:pointer;margin-top:14px;transition:.16s}
+  .adddrv:hover{border-color:var(--steel);background:var(--steel-soft)}
+  /* contract */
+  .terms{font-size:13.5px;color:var(--muted);max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:11px;padding:16px;background:var(--surface-2)}
+  .terms h4{font-family:var(--disp);font-weight:600;font-size:15px;color:var(--ink);letter-spacing:.3px;margin:14px 0 5px}
+  .terms h4:first-child{margin-top:0}
+  .terms b{color:var(--ink)}
+  .agree{display:flex;gap:11px;align-items:flex-start;margin-top:16px;cursor:pointer}
+  .agree input{width:20px;height:20px;margin-top:1px;accent-color:var(--go);flex-shrink:0}
+  .agree span{font-size:14px}
+  /* btn */
+  .btn{font-family:var(--disp);font-weight:700;font-size:16px;letter-spacing:.3px;padding:13px 26px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:10px}
+  .btn:hover{background:var(--amber);border-color:var(--amber)}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--surface-2)}
+  .btn.sm{font-size:13px;padding:9px 16px}
+  .btn .ar{font-family:var(--body);font-size:18px}
+  .actions{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:12px}
+  /* done */
+  .check{width:62px;height:62px;border-radius:50%;background:var(--go);color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 14px;font-family:var(--disp);font-weight:700}
+  .done-hero{text-align:center;padding:10px 0 4px}
+  .reqcard{border:1px solid var(--amber);border-radius:14px;overflow:hidden;margin-top:6px}
+  .reqcard .rqh{background:var(--amber);color:#fff;padding:11px 16px;font-family:var(--disp);font-weight:600;font-size:16px;letter-spacing:.4px;display:flex;justify-content:space-between;align-items:center}
+  .reqcard .rqh .nw{font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.2);padding:2px 9px;border-radius:20px}
+  .reqcard .rqb{padding:16px}
+  .reqline{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13.5px;border-bottom:1px dashed var(--line-soft)}
+  .reqline .l{color:var(--muted)} .reqline .v{font-weight:600;text-align:right}
+  .matchbadge{margin-top:12px;font-size:12.5px;color:var(--go);background:var(--go-soft);border:1px solid rgba(30,110,85,.25);border-radius:9px;padding:10px 13px;display:flex;gap:9px;align-items:flex-start}
+  .stat3{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .st{flex:1;min-width:120px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:16px 8px;background:var(--surface)}
+  .st .sv{font-family:var(--disp);font-weight:700;font-size:30px;line-height:1;color:var(--amber)}
+  .st .sl{font-size:11.5px;color:var(--muted);margin-top:3px}
+  @media(max-width:680px){.tgrid,.grid2{grid-template-columns:1fr}.ug{grid-template-columns:1fr 1fr 1fr}.ug2{grid-template-columns:1fr}h2.title{font-size:25px}.role{display:none}.pstep{display:none}.rrow{grid-template-columns:1fr}.rv .ri.amt{width:100%}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark"><svg viewBox="219 93 310 483" aria-hidden="true"><path d="M219 93 H317 V494 H529 V576 H219 Z" fill="#F96E43"/><g fill="#fff"><rect x="258" y="134" width="20" height="70"/><rect x="258" y="263" width="20" height="71"/><rect x="258" y="393" width="20" height="71"/><rect x="258" y="525" width="70" height="20"/><rect x="396" y="525" width="70" height="20"/></g></svg></div>
+      <div><h1>LINTAS</h1><div class="sub">For carriers and logistics teams</div></div>
+    </div>
+    <div class="who">
+      <div class="role">Signed in as<b>Pak Hendra · CV Karya Trans</b></div>
+      <button class="switch" type="button" onclick="alert('Mock: sign out and return home. In the app, this clears the session.')" style="border:1px solid var(--line);background:transparent;cursor:pointer">Sign out</button>
+    </div>
+  </div>
+  <div class="prog" id="prog">
+    <div class="pd"><i></i></div><div class="pd"><i></i></div><div class="pd"><i></i></div><div class="pd"><i></i></div>
+    <span class="pstep" id="pstep">Step 1 / 4</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- STEP 1: ARMADA (model + dimensi otomatis) -->
+  <section class="screen" id="s1">
+    <div class="eyebrow">Register your fleet · step 1</div>
+    <h2 class="title">What trucks do you operate?</h2>
+    <p class="lede">Tap each truck type you operate to add a unit. Have several of the same type? Tap again. Each unit can have its own dimensions and notes. Add other units as custom.</p>
+    <div class="card">
+      <div class="tgrid" id="truckGrid"></div>
+      <div class="selected-units" id="unitWrap"></div>
+      <div class="actions">
+        <span style="font-size:12px;color:var(--faint);font-family:var(--mono)" id="pickCount">No trucks selected yet</span>
+        <button class="btn" id="b1" disabled onclick="go(2)">Next <span class="ar">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: HARGA (free text -> AI rate card) -->
+  <section class="screen" id="s2">
+    <div class="eyebrow">Register your fleet · step 2</div>
+    <h2 class="title">Write your prices the way you usually explain them.</h2>
+    <p class="lede">No complicated table. Write route prices the way you would explain them to a customer in chat. Lintas turns them into a route price list.</p>
+    <div class="card">
+      <div class="field row-mb" id="taField">
+        <label>Write each truck and route price here</label>
+        <textarea id="priceText" class="bigta" oninput="scheduleParse()" placeholder="Example: Lowbed Balikpapan-Samarinda 13 million. Tronton Banjarmasin-Banjarbaru 3 million, to Batulicin 5 million. 40ft trailer Balikpapan-Samarinda 9 million.">Lowbed Balikpapan-Samarinda 13 million. Tronton Banjarmasin-Banjarbaru 3 million, to Batulicin 5 million. 40ft trailer Balikpapan-Samarinda 9 million.</textarea>
+      </div>
+      <div id="srcCollapsed" class="srcbox" style="display:none" onclick="editTextAgain()">
+        <span class="i">✎</span><div><b>Edit original text</b><small id="srcPreview"></small></div>
+      </div>
+      <div id="rcWrap"></div>
+      <p class="quietai" id="priceHelp">Your price list is built automatically from what you write.</p>
+      <div class="actions">
+        <button class="btn ghost" onclick="go(1)">← Back</button>
+        <button class="btn" id="b3" disabled onclick="go(3)">Next <span class="ar">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: ASSURANCE (driver + STNK) -->
+  <section class="screen" id="s3">
+    <div class="eyebrow">Register your fleet · step 3</div>
+    <h2 class="title">Driver and vehicle registration data.</h2>
+    <p class="lede">These details build customer trust for high-value cargo. Register each driver and assign the unit they operate.</p>
+    <div class="card">
+      <div id="driverWrap"></div>
+      <button class="adddrv" onclick="addDriver()">+ Add driver</button>
+      <div class="secure"><span style="font-size:15px">🔒</span><div>This data is <b>secure and used only for verification</b>. It is not shared with customers unless an order is agreed.</div></div>
+      <div class="actions">
+        <button class="btn ghost" onclick="go(2)">← Back</button>
+        <button class="btn" onclick="go(4)">Next <span class="ar">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4: KONTRAK & SELESAI -->
+  <section class="screen" id="s4">
+    <div class="eyebrow">Register your fleet · step 4</div>
+    <h2 class="title">Agree to the partnership terms.</h2>
+    <p class="lede">Simple and clear. Read the points, check the agreement, then join.</p>
+    <div class="card">
+      <div class="terms">
+        <h4>1. How it works</h4>
+        Lintas sends customer requests to suitable fleets. You accept orders that match the trucks and prices you registered.
+        <h4>2. Payments</h4>
+        The customer pays a <b>50% deposit upfront and the balance after delivery</b>. Lintas pays you after the customer completes payment and the cargo is confirmed delivered.
+        <h4>3. Commission</h4>
+        Lintas takes an <b>8% commission</b> on successful orders. There are no registration fees or monthly fees.
+        <h4>4. Assurance &amp; data</h4>
+        Company data (PT, NPWP, NIB, bank account), trucks (including <b>chassis number</b> and KIR), and drivers (including the <b>responsible contact</b>) must be valid. One-sided cancellations or unexplained delays lower your fleet score.
+        <h4>5. Verified before appearing</h4>
+        After you submit, Lintas checks the data, including matching the <b>chassis number against the STNK</b>. Your fleet appears to customers <b>only after verification</b>.
+        <h4>6. Score &amp; reputation</h4>
+        Each completed order improves your "safe delivery" and "customer liked" scores. The higher your score, the more often you are recommended.
+      </div>
+      <label class="agree"><input type="checkbox" id="agree" onchange="document.getElementById('joinBtn').disabled=!this.checked"><span>I, <b>CV Karya Trans</b>, agree to the partnership terms above and confirm that the data provided is accurate.</span></label>
+      <div class="actions">
+        <button class="btn ghost" onclick="go(3)">← Back</button>
+        <button class="btn" id="joinBtn" disabled onclick="finish()">Submit for verification <span class="ar">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DONE: data review -> waiting for Lintas verification -->
+  <section class="screen" id="s5">
+    <div class="done-hero">
+      <div class="check" style="background:var(--steel)">◷</div>
+      <h2 class="title">Waiting for Lintas verification.</h2>
+      <p class="lede" style="margin:0 auto 18px">Your data has been submitted. Lintas will check the company, trucks (including <b>chassis number vs. STNK</b>), and drivers. Your fleet <b>appears to customers after verification</b>.</p>
+    </div>
+    <div class="card">
+      <div class="sectit"><span style="font-family:var(--mono);font-size:11px;color:var(--amber);border:1px solid var(--amber);border-radius:5px;padding:1px 6px">✓</span> Data review</div>
+      <div id="reviewSummary" style="font-size:13.5px;color:var(--muted)"></div>
+    </div>
+    <div class="actions" style="justify-content:center">
+      <button class="btn ghost" onclick="location.href='dashboard.html'">View dashboard <span class="ar">→</span></button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* ---------- katalog jenis trucks (hanya nama — owner isi spesifikasinya) ---------- */
+const TRUCKS=[
+  {id:'cdd',  n:'CDD'},
+  {id:'cddl', n:'CDD Long'},
+  {id:'fuso', n:'Fuso'},
+  {id:'fusol',n:'Fuso Long'},
+  {id:'tron', n:'Tronton'},
+  {id:'wing', n:'Wingbox'},
+  {id:'tr20', n:'Trailer 20ft'},
+  {id:'tr40', n:'Trailer 40ft'},
+  {id:'low',  n:'Lowbed 3-axle'},
+  {id:'self', n:'Self-loader'}
+];
+const state={units:[],drivers:[],priceItems:[],priceMode:'parsing'}; // units:{uid,type,custom,n,bak,ton,qty,modif,note,chassis,kir,stnkDate,engineUp,stnkUp,frontUp,leftUp,rightUp,rearUp,ready,readyTon,readyDate} · drivers:{name,phone,ktp,sim,unitId,plate,stnk,ktpUp,stnkUp}
+let uidSeq=0;
+
+/* ---------- STEP 1: picker ---------- */
+function renderTrucks(){
+  $('truckGrid').innerHTML=TRUCKS.map(t=>{
+    const c=state.units.filter(u=>u.type===t.id).length;
+    return`<div class="tcard${c?' on':''}" onclick="addTruck('${t.id}')">
+      ${c?`<div class="cnt">${c}</div>`:''}
+      <div class="tn">${t.n}</div>
+      <div class="tadd">+ add${c?' again':''}</div>
+    </div>`;
+  }).join('')
+  +`<div class="tcard add" onclick="addCustom()"><div class="tn">+ Other unit (custom)</div></div>`;
+}
+function newUnit(extra){
+  return Object.assign({uid:'u'+(++uidSeq),type:null,bak:['','',''],ton:'',qty:1,modif:'Standard',note:'',chassis:'',kir:'',stnkDate:'',engineUp:false,stnkUp:false,frontUp:false,leftUp:false,rightUp:false,rearUp:false,ready:state.units.length===0,readyTon:'',readyDate:'2026-07-10'},extra);
+}
+// nama unit dengan penomoran #N kalau ada lebih dari satu jenis yang sama
+function unitLabel(u){
+  const base=u.custom?(u.n||'Custom unit'):u.n;
+  if(u.custom)return base;
+  const same=state.units.filter(x=>x.type===u.type);
+  return same.length<2?base:base+' #'+(same.indexOf(u)+1);
+}
+// ringkasan spesifikasi singkat untuk membedakan unit sejenis
+function unitSpec(u){
+  const dims=u.bak.filter(Boolean).map(x=>String(x).replace('.',',')).join(' × ');
+  const p=[];
+  if(dims)p.push(dims+' m');
+  if(u.ton)p.push(u.ton+' ton');
+  if((+u.qty||1)>1)p.push(u.qty+' unit');
+  if(u.note)p.push(u.note);
+  return p.join(' · ');
+}
+// Each truck type is a template button: one tap adds one new empty unit.
+function addTruck(id){
+  const t=TRUCKS.find(x=>x.id===id);
+  state.units.push(newUnit({type:id,n:t.n}));
+  renderTrucks();renderUnits();
+  setTimeout(()=>{const el=document.querySelector('#unitWrap .unit:last-child');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},30);
+}
+function addCustom(){
+  state.units.push(newUnit({custom:true,n:''}));
+  renderTrucks();renderUnits();
+  setTimeout(()=>{const el=document.querySelector('#unitWrap .unit:last-child .uname input');if(el)el.focus();},30);
+}
+function removeUnit(uid){
+  const ix=state.units.findIndex(u=>u.uid===uid);
+  if(ix>=0)state.units.splice(ix,1);
+  renderTrucks();renderUnits();
+}
+function renderUnits(){
+  const wrap=$('unitWrap');
+  if(!state.units.length){wrap.innerHTML='';$('b1').disabled=true;$('pickCount').textContent='No trucks selected yet';return;}
+  $('b1').disabled=false;
+  $('pickCount').textContent=state.units.length+' unit didaftarkan';
+  wrap.innerHTML=state.units.map((u,i)=>`
+    <div class="unit">
+      <div class="uh"><div class="un">${u.custom?'Custom unit':esc(unitLabel(u))}</div><button class="rm" onclick="removeUnit('${u.uid}')">✕ remove</button></div>
+      ${u.custom?`<div class="uname field"><label>Unit name</label><input value="${u.n}" placeholder="e.g. modified 40ft lowbed trailer" onchange="state.units[${i}].n=this.value"></div>`:''}
+      <div class="ug">
+        <div class="field"><label>Bed P (m)</label><input type="number" step="0.1" value="${u.bak[0]}" placeholder="P" onchange="state.units[${i}].bak[0]=this.value"></div>
+        <div class="field"><label>Bed L (m)</label><input type="number" step="0.1" value="${u.bak[1]}" placeholder="L" onchange="state.units[${i}].bak[1]=this.value"></div>
+        <div class="field"><label>Bed T (m)</label><input type="number" step="0.1" value="${u.bak[2]}" placeholder="T" onchange="state.units[${i}].bak[2]=this.value"></div>
+        <div class="field"><label>Max ton</label><input type="number" value="${u.ton}" placeholder="ton" onchange="state.units[${i}].ton=this.value;state.units[${i}].readyTon=this.value"></div>
+        <div class="field"><label>Unit quantity</label><input type="number" min="1" value="${u.qty}" onchange="state.units[${i}].qty=+this.value"></div>
+      </div>
+      <div class="ug2">
+        <div class="field"><label>Unit condition</label><select onchange="state.units[${i}].modif=this.value"><option${u.modif==='Standard'?' selected':''}>Standard</option><option${u.modif==='Modified'?' selected':''}>Modified</option></select></div>
+        <div class="field"><label>Notes (optional)</label><input value="${u.note}" placeholder="e.g. has tarp, can carry over-dimensional cargo" onchange="state.units[${i}].note=this.value"></div>
+      </div>
+      <div class="grid2 row-mb" style="margin-top:10px">
+        <div class="field"><label>Chassis number</label><input value="${u.chassis||''}" placeholder="e.g. MHF...123" onchange="state.units[${i}].chassis=this.value"></div>
+        <div class="field"><label>KIR certificate no.</label><input value="${u.kir||''}" placeholder="e.g. KIR-2027-..." onchange="state.units[${i}].kir=this.value"></div>
+      </div>
+      <div class="grid2 row-mb">
+        <div class="field"><label>STNK expiry *</label><input type="date" value="${u.stnkDate||''}" onchange="state.units[${i}].stnkDate=this.value"></div>
+        <div class="field"><label>KIR expiry *</label><input type="date" value="${u.kirDate||''}" onchange="state.units[${i}].kirDate=this.value"></div>
+      </div>
+      <label style="display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px">Required photos</label>
+      <div class="uprow" style="margin-bottom:10px">
+        <div class="upbox${u.engineUp?' filled':''}" onclick="state.units[${i}].engineUp=true;renderUnits()"><div class="ic">${u.engineUp?'✓':'⊕'}</div><div class="ut">${u.engineUp?'Engine photo uploaded':'Engine photo *'}</div><div class="us">${u.engineUp?'engine_photo.jpg · checked against STNK':'chassis number photo — required'}</div></div>
+        <div class="upbox${u.stnkUp?' filled':''}" onclick="state.units[${i}].stnkUp=true;renderUnits()"><div class="ic">${u.stnkUp?'✓':'⊕'}</div><div class="ut">${u.stnkUp?'STNK photo uploaded':'STNK photo *'}</div><div class="us">${u.stnkUp?'stnk_photo.jpg · verified':'tap to upload'}</div></div>
+      </div>
+      <label style="display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px">Four vehicle-side photos *</label>
+      <div class="uprow" style="flex-wrap:wrap;gap:8px">
+        <div class="upbox${u.frontUp?' filled':''}" style="flex:1;min-width:120px" onclick="state.units[${i}].frontUp=true;renderUnits()"><div class="ic">${u.frontUp?'✓':'⊕'}</div><div class="ut">${u.frontUp?'Front ✓':'Front photo'}</div></div>
+        <div class="upbox${u.leftUp?' filled':''}" style="flex:1;min-width:120px" onclick="state.units[${i}].leftUp=true;renderUnits()"><div class="ic">${u.leftUp?'✓':'⊕'}</div><div class="ut">${u.leftUp?'Left ✓':'Left photo'}</div></div>
+        <div class="upbox${u.rightUp?' filled':''}" style="flex:1;min-width:120px" onclick="state.units[${i}].rightUp=true;renderUnits()"><div class="ic">${u.rightUp?'✓':'⊕'}</div><div class="ut">${u.rightUp?'Right ✓':'Right photo'}</div></div>
+        <div class="upbox${u.rearUp?' filled':''}" style="flex:1;min-width:120px" onclick="state.units[${i}].rearUp=true;renderUnits()"><div class="ic">${u.rearUp?'✓':'⊕'}</div><div class="ut">${u.rearUp?'Rear ✓':'Rear photo'}</div></div>
+      </div>
+    </div>`).join('');
+}
+
+/* ---------- STEP 2: pricing — free-text on-ramp → structured list (Tier 2) ----------
+   state.priceItems[]  satu array berkategori (D2):
+     {id, category:'tariff'|'surcharge'|'rule', label, amount|null, suf, nego,
+      unitId, unitLabel, route, basis, appliesTo, per, kind, hi,
+      source, confidence:'high'|'low', flags:[], notes:[], edited:{}}
+   state.priceMode:  'parsing' (teks = sumber kebenaran, live re-parse)
+                  →  'confirmed' (daftar = sumber kebenaran, textarea mengkerut)   (D3)
+
+   PARSING --type--> live parse --Confirm / tap flagged rows--> CONFIRMED
+                                  <---- "edit original text" (parse ulang) ---------+      */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+const TYPE_KW=[['lowbed','Lowbed'],['self loader','Self-loader'],['self-loader','Self-loader'],['trailer 40','Trailer 40ft'],['40ft','Trailer 40ft'],['trailer 20','Trailer 20ft'],['20ft','Trailer 20ft'],['trailer','Trailer'],['tronton','Tronton'],['wingbox','Wingbox'],['wing','Wingbox'],['fuso long','Fuso Long'],['fuso','Fuso'],['cdd long','CDD Long'],['cdd','CDD']];
+const CAT_LABEL={tariff:'Rate',surcharge:'Extra fee',rule:'Rule'};
+const CAT_ORDER=['tariff','surcharge','rule'];
+
+// Read a money value from one phrase plus the confidence signals used for review.
+function readMoney(fr){
+  const lc=fr.toLowerCase();
+  const nego=/\bnego\b|depends|by agreement/.test(lc);
+  const s=lc.replace(/\.(?=\d{3}(\D|$))/g,'').replace(/,(?=\d)/g,'.');
+  const moneyUnit='juta|jt|million|m|ribu|rb|thousand|k';
+  const multiplier=u=>/^(juta|jt|million|m)$/.test(u)?1e6:1e3;
+  const rg=s.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|to|until|s/d|hingga|sampai)\\s*(\\d+(?:\\.\\d+)?)\\s*('+moneyUnit+')'));
+  if(rg){const u=multiplier(rg[3]);return{amount:Math.round(+rg[1]*u),hi:Math.round(+rg[2]*u),hadUnit:true,isRange:true,count:2,nego};}
+  const ur=new RegExp('(\\d+(?:\\.\\d+)?)\\s*('+moneyUnit+')\\b','g');let m,hits=[];
+  while((m=ur.exec(s)))hits.push(Math.round(+m[1]*multiplier(m[2])));
+  if(hits.length)return{amount:hits[0],hadUnit:true,isRange:false,count:hits.length,nego};
+  const br=/(\d+(?:\.\d+)?)\s*([a-z%\/]*)/g;let bare=[];
+  while((m=br.exec(s))){if(/^(ton|kg|km|ft|m|axle|day|days|unit|%|x|people|hour|hours)/.test(m[2]))continue;bare.push(+m[1]);}
+  if(bare.length){const v=bare[0];return{amount:v>=1000?Math.round(v):Math.round(v*1e6),hadUnit:false,isRange:false,count:bare.length,nego};}
+  return nego?{amount:null,hadUnit:false,isRange:false,count:0,nego:true}:null;
+}
+// Phrase words -> category + basis.
+function classify(lc){
+  if(/minimal|minimum|\bmin\b/.test(lc))return{category:'rule',kind:'min_order',basis:'Minimum order'};
+  if(/waiting|overnight|per day|\/day/.test(lc))return{category:'surcharge',per:'day',basis:'Waiting fee'};
+  if(/extra|more|over|excess/.test(lc))return{category:'surcharge',per:/per ton|\/ton/.test(lc)?'ton':'flat',basis:'Extra fee'};
+  let basis='Rate';
+  if(/per\s*km|\/km|perkm/.test(lc))basis='Per km';
+  else if(/per\s*ton|\/ton/.test(lc))basis='Per ton';
+  else if(/per\s*kubik|per\s*m3|per\s*m³|\/m3|\/m³|\/kubik/.test(lc))basis='Per cubic meter';
+  else if(/in-city/.test(lc))basis='In-city';
+  else if(/out of town/.test(lc))basis='Out of town';
+  else if(/mulai|start/.test(lc))basis='Starts from';
+  return{category:'tariff',basis};
+}
+// Link rates to units registered in step 1.
+function matchFleetUnit(lc){
+  const ty=TYPE_KW.find(([k])=>lc.includes(k));
+  if(!ty)return{unitId:null,unitLabel:null};
+  const first=ty[1].toLowerCase().split(/[\s-]/)[0];
+  const u=state.units.find(u=>unitLabel(u).toLowerCase().includes(first));
+  return{unitId:u?u.uid:null,unitLabel:ty[1]};
+}
+
+let seq=0;
+function parseToItems(txt){
+  const frags=txt.split(/[\n;]+|[.,](?=\s*[A-Za-z])/).map(s=>s.trim()).filter(Boolean); // pisah per kalimat; titik desimal (1.5 juta) tidak ikut terpisah
+  const items=[];
+  frags.forEach(fr=>{
+    const lc=fr.toLowerCase();
+    const money=readMoney(fr);
+    if(!money)return;
+    const cl=classify(lc);
+    const u=cl.category==='tariff'?matchFleetUnit(lc):{unitId:null,unitLabel:null};
+    const rm=fr.match(/([A-Z][a-zà-ÿ]+)\s*[–\-]\s*([A-Z][a-zà-ÿ]+)/);
+    const route=rm?{a:rm[1],b:rm[2]}:null;
+    let label;
+    if(cl.category==='surcharge')label=cl.basis;
+    else if(cl.category==='rule')label='Minimum order';
+    else{label=(u.unitLabel||'')+(route?(u.unitLabel?' · ':'')+route.a+'–'+route.b:'');if(!label)label='General rate';}
+    let suf='';
+    if(cl.basis==='Per km')suf='/km';else if(cl.basis==='Per ton'||cl.per==='ton')suf='/ton';else if(cl.basis==='Per cubic meter')suf='/m³';else if(cl.per==='day')suf='/day';
+    const flags=[],notes=[];          // flags → "check this" (harga ragu); notes → catatan halus
+    if(money.amount===null)flags.push('price not readable yet');
+    else{
+      if(!money.hadUnit)flags.push('number has no unit (thousand/million?)');
+      if(money.isRange)flags.push('price range, choose one');
+      if(money.count>1)flags.push('more than one number found');
+    }
+    if(cl.category==='tariff'&&!u.unitLabel&&!route)notes.push('truck type/route is unclear');
+    if(cl.category==='tariff'&&u.unitLabel&&!u.unitId)notes.push('this unit was not registered in step 1');
+    items.push({id:'p'+(++seq),category:cl.category,label,amount:money.amount,suf,nego:money.nego,
+      unitId:u.unitId,unitLabel:u.unitLabel,route,basis:cl.basis,appliesTo:'all',per:cl.per||null,kind:cl.kind||null,hi:money.hi||null,
+      source:fr,confidence:flags.length?'low':'high',flags,notes,edited:{}});
+  });
+  return items;
+}
+
+let priceTimer=null;
+function scheduleParse(){
+  if(state.priceMode!=='parsing')return;
+  clearTimeout(priceTimer);
+  priceTimer=setTimeout(()=>{state.priceItems=parseToItems($('priceText').value.trim());renderPricing();},400);
+}
+function toConfirmed(){state.priceMode='confirmed';renderPricing();}
+function editTextAgain(){
+  const dirty=(state.priceItems||[]).some(i=>i.edited.label||i.edited.amount);
+  if(dirty&&!confirm('Manual edits will be recalculated from the original text. Continue?'))return;
+  state.priceMode='parsing';
+  state.priceItems=parseToItems($('priceText').value.trim());
+  renderPricing();
+}
+function addItem(cat){
+  const it={id:'p'+(++seq),category:cat,label:cat==='rule'?'Minimum order':'',amount:0,suf:'',nego:false,
+    unitId:null,unitLabel:null,route:null,basis:cat==='surcharge'?'Extra fee':cat==='rule'?'Minimum order':'Rate',
+    appliesTo:'all',per:cat==='surcharge'?'flat':null,kind:cat==='rule'?'min_order':null,hi:null,
+    source:'(added manually)',confidence:'high',flags:[],notes:[],edited:{label:true,amount:true}};
+  state.priceItems.push(it);renderPricing();
+  setTimeout(()=>{const el=document.querySelector('#rcWrap .pi:last-child input');if(el)el.focus();},30);
+}
+function removeItem(id){state.priceItems=state.priceItems.filter(i=>i.id!==id);renderPricing();}
+
+function rowHTML(i,confirmed){
+  const chip=(i.edited.label||i.edited.amount)?'<span class="chip edited">● edited</span>'
+    :i.confidence==='low'?'<span class="chip warn">check this</span>'
+    :'<span class="chip ok">read automatically</span>';
+  const nego=i.nego?'<span class="tag-nego">nego</span>':'';
+  const amt=i.amount==null?'':Math.round(i.amount).toLocaleString('id-ID');
+  const fnote=i.flags.length?'<small class="flagnote">⚠ '+i.flags.join(' · ')+'</small>':'';
+  const anote=(i.notes&&i.notes.length)?'<small class="advnote">↳ '+i.notes.join(' · ')+'</small>':'';
+  if(!confirmed){
+    return '<div class="rrow pi'+(i.confidence==='low'?' flag':'')+'"'+(i.confidence==='low'?' onclick="toConfirmed()"':'')+'>'
+      +'<div class="rl"><span class="lbl">'+esc(i.label)+'</span>'+nego
+      +'<small>'+i.basis+(i.source&&i.source.length<48?' · "'+esc(i.source)+'"':'')+'</small>'+fnote+anote+'</div>'
+      +'<div class="rv">Rp&nbsp;'+(amt||'—')+(i.suf||'')+'<span class="chip-wrap">'+chip+'</span></div></div>';
+  }
+  const unitSel=i.category==='tariff'?'<select class="ri" data-id="'+i.id+'" data-f="unit"><option value=""'+(i.unitId?'':' selected')+'>(not linked to a unit)</option>'
+    +state.units.map(u=>'<option value="'+u.uid+'"'+(u.uid===i.unitId?' selected':'')+'>'+esc(unitLabel(u))+'</option>').join('')+'</select>':'';
+  return '<div class="rrow pi">'
+    +'<div class="rl"><input class="ri lbl" data-id="'+i.id+'" data-f="label" value="'+esc(i.label)+'" placeholder="description">'+unitSel+anote+'</div>'
+    +'<div class="rv"><span class="rp">Rp</span><input class="ri amt" inputmode="numeric" data-id="'+i.id+'" data-f="amount" value="'+amt+'">'+(i.suf||'')
+    +'<button class="rmrow" title="remove" onclick="removeItem(\''+i.id+'\')">✕</button></div></div>';
+}
+
+function renderPricing(){
+  const items=state.priceItems||[];
+  const confirmed=state.priceMode==='confirmed';
+  $('b3').disabled=items.length===0;
+  $('taField').style.display=confirmed?'none':'';
+  $('srcCollapsed').style.display=confirmed?'flex':'none';
+  if(confirmed){const t=$('priceText').value.trim();$('srcPreview').textContent=t.length>90?t.slice(0,90)+'…':t;}
+  if(!items.length){
+    $('rcWrap').innerHTML=$('priceText').value.trim()
+      ?'<div class="aiload warn">No price number is readable yet. Try writing a price, e.g. "Lowbed 13 million".</div>':'';
+    $('priceHelp').textContent='Your price list is built automatically from what you write.';
+    return;
+  }
+  const flagged=items.filter(i=>i.confidence==='low').length;
+  const groups=CAT_ORDER.filter(c=>items.some(i=>i.category===c)).map(c=>
+    '<div class="rc-group"><div class="rg-h">'+CAT_LABEL[c]+'</div>'
+    +items.filter(i=>i.category===c).map(i=>rowHTML(i,confirmed)).join('')+'</div>').join('');
+  const foot=confirmed
+    ?'<button class="btn ghost sm" onclick="addItem(\'tariff\')">+ Rate</button><button class="btn ghost sm" onclick="addItem(\'surcharge\')">+ Extra fee</button>'
+    :'<button class="btn sm" onclick="toConfirmed()">Confirm list →</button>';
+  const head=confirmed?'✦ Your price list':'✦ We read '+items.length+' rules';
+  const banner=flagged
+    ?'<div class="rc-warn"><b>'+flagged+' rows</b> marked "check this". Tap to correct them before continuing.</div>'
+    :'<div class="rc-hint">'+(confirmed?'Tap a field to edit. Add a row if something is missing.':'Review first. If it is correct, press Confirm.')+'</div>';
+  $('rcWrap').innerHTML='<div class="ratecard"><div class="rc-h"><div class="rt">'+head+'</div>'
+    +'<div class="rcount">'+(flagged?flagged+' need checking':items.length+' rules')+'</div></div>'
+    +banner+groups+'<div class="rc-foot">'+foot+'</div></div>';
+  if(confirmed)$('rcWrap').querySelectorAll('.ri').forEach(el=>{
+    el.addEventListener('change',commitField);
+    if(el.tagName==='INPUT')el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur();});
+  });
+  $('priceHelp').textContent=confirmed?'This is the list the system uses to calculate customer prices automatically.':'You can still change it by typing above.';
+}
+function commitField(e){
+  const el=e.target,i=(state.priceItems||[]).find(x=>x.id===el.dataset.id);if(!i)return;
+  const f=el.dataset.f;
+  if(f==='label'){i.label=el.value.trim();i.edited.label=true;}
+  else if(f==='amount'){const n=parseInt(el.value.replace(/\D/g,''),10);if(!isNaN(n)){i.amount=n;i.edited.amount=true;i.nego=false;}}
+  else if(f==='unit'){i.unitId=el.value||null;const u=state.units.find(u=>u.uid===el.value);if(u)i.unitLabel=unitLabel(u);}
+  i.confidence='high';i.flags=[];i.notes=[];   // begitu ditinjau, tanda hilang
+  renderPricing();
+}
+/* ---------- STEP 3: driver data (multiple) + assigned unit ---------- */
+function newDriver(extra){
+  return Object.assign({name:'',phone:'',ktp:'',sim:'',simDate:'',pj:'',pjCode:'',unitId:'',plate:'',stnk:'',ktpUp:false,simUp:false,stnkUp:false},extra);
+}
+// daftar unit untuk dropdown — diambil dari trucks yang didaftarkan di langkah 1
+function unitOptions(selId){
+  return `<option value="" disabled${selId?'':' selected'}>Choose unit...</option>`+
+    state.units.map(u=>{
+      const cap=u.ton?' · max '+u.ton+' ton':'';
+      return `<option value="${u.uid}"${u.uid===selId?' selected':''}>${esc(unitLabel(u)+cap)}</option>`;
+    }).join('');
+}
+function renderDrivers(){
+  const wrap=$('driverWrap');
+  wrap.innerHTML=state.drivers.map((d,i)=>{
+    const sel=state.units.some(u=>u.uid===d.unitId)?d.unitId:''; // Removed unit -> ask the user to choose again
+    return `<div class="unit drivercard">
+      <div class="uh"><div class="un">Drivers ${i+1}</div>${state.drivers.length>1?`<button class="rm" onclick="removeDriver(${i})">✕ remove</button>`:''}</div>
+      <p style="font-size:11.5px;color:var(--muted);margin:-4px 0 10px">This data is secure and used only for verification and internal coordination. It is not shared with customers.</p>
+      <div class="grid2 row-mb">
+        <div class="field"><label>Driver name</label><input value="${esc(d.name)}" placeholder="e.g. Asis Saputra" onchange="state.drivers[${i}].name=this.value"></div>
+        <div class="field"><label>Driver phone (optional)</label><input inputmode="tel" value="${esc(d.phone)}" placeholder="0812…" onchange="state.drivers[${i}].phone=this.value"></div>
+      </div>
+      <div class="grid2 row-mb">
+        <div class="field"><label>Driver KTP no.</label><input value="${esc(d.ktp)}" placeholder="16 digit" onchange="state.drivers[${i}].ktp=this.value"></div>
+        <div class="field"><label>SIM</label><input value="${esc(d.sim)}" placeholder="e.g. B2 Public" onchange="state.drivers[${i}].sim=this.value"></div>
+      </div>
+      <div class="field row-mb"><label>SIM expiry (optional)</label><input type="date" value="${esc(d.simDate)}" onchange="state.drivers[${i}].simDate=this.value"></div>
+      <div class="field row-mb"><label>Driver responsible contact</label><input value="${esc(d.pj)}" placeholder="name of the person responsible for this driver" onchange="state.drivers[${i}].pj=this.value"></div>
+      <div class="field row-mb drvunit">
+        <label>Assigned unit</label>
+        <select onchange="state.drivers[${i}].unitId=this.value">${unitOptions(sel)}</select>
+        <div class="unithint">Options come from the trucks you registered in step 1</div>
+      </div>
+      <div class="grid2 row-mb">
+        <div class="field"><label>Vehicle plate number</label><input value="${esc(d.plate)}" placeholder="e.g. KT 8123 XX" onchange="state.drivers[${i}].plate=this.value"></div>
+        <div class="field"><label>STNK expiry</label><input value="${esc(d.stnk)}" placeholder="e.g. valid until Mar 2027" onchange="state.drivers[${i}].stnk=this.value"></div>
+      </div>
+      <label style="display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px">Document photos * (KTP &amp; SIM — for assurance)</label>
+      <div class="uprow">
+        <div class="upbox${d.ktpUp?' filled':''}" onclick="driverUpload(${i},'ktp')"><div class="ic">${d.ktpUp?'✓':'⊕'}</div><div class="ut">${d.ktpUp?'KTP uploaded':'Driver KTP photo'}</div><div class="us">${d.ktpUp?'ktp_photo.jpg · verified':'tap to upload'}</div></div>
+        <div class="upbox${d.simUp?' filled':''}" onclick="driverUpload(${i},'sim')"><div class="ic">${d.simUp?'✓':'⊕'}</div><div class="ut">${d.simUp?'SIM uploaded':'Driver SIM photo'}</div><div class="us">${d.simUp?'sim_photo.jpg · verified':'tap to upload'}</div></div>
+      </div>
+      <div class="unithint" style="margin-top:12px">🔑 The join code is created automatically after verification. Drivers open the app <b>without login</b> using this code. You can revoke or replace it anytime.</div>
+    </div>`;
+  }).join('');
+}
+function addDriver(){
+  state.drivers.push(newDriver({unitId:state.units[0]?state.units[0].uid:''}));
+  renderDrivers();
+  setTimeout(()=>{const el=document.querySelector('#driverWrap .drivercard:last-child input');if(el)el.focus();},30);
+}
+function removeDriver(i){
+  state.drivers.splice(i,1);
+  renderDrivers();
+}
+function driverUpload(i,which){
+  state.drivers[i][which+'Up']=true;
+  renderDrivers();
+}
+
+/* ---------- finish -> data review + waiting for verification ---------- */
+function finish(){
+  // Save fleet to localStorage so it appears on the dashboard Fleet tab.
+  try{
+    const fleet=state.units.map(u=>({name:unitLabel(u),spec:unitSpec(u),maxTon:u.ton,ready:!!u.ready,readyTon:u.readyTon}));
+    localStorage.setItem('lintas_fleet',JSON.stringify(fleet));
+  }catch(e){}
+  renderReviewSummary();
+  go(5);
+}
+// Review Data summary shown while waiting for Lintas verification.
+function renderReviewSummary(){
+  const el=$('reviewSummary');if(!el)return;
+  const trucks=state.units.length, drivers=state.drivers.length;
+  const chassisMissing=state.units.filter(u=>!String(u.chassis||'').trim()).length;
+  const pjMissing=state.drivers.filter(d=>!String(d.pj||'').trim()).length;
+  const row=(k,v,warn)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line-soft)"><span class="l" style="color:var(--muted)">${k}</span><span style="font-weight:600;color:${warn?'var(--stop)':'var(--ink)'}">${v}</span></div>`;
+  el.innerHTML=
+    row('Company','CV Karya Trans')+
+    row('Registered trucks',trucks+' unit')+
+    row('Registered drivers',drivers+' people')+
+    row('Chassis number',chassisMissing?(chassisMissing+' trucks not filled'):'complete',chassisMissing>0)+
+    row('Driver responsible contact',pjMissing?(pjMissing+' drivers not filled'):'complete',pjMissing>0)+
+    `<p style="font-size:12px;color:var(--faint);margin-top:12px">Lintas matches each truck chassis number against STNK before the fleet appears to customers.</p>`;
+}
+
+/* ---------- nav ---------- */
+function setProg(n){
+  document.querySelectorAll('#prog .pd').forEach((el,i)=>{el.classList.remove('active','done');if(i<n-1)el.classList.add('done');else if(i===n-1)el.classList.add('active');});
+  $('pstep').textContent='Step '+Math.min(n,4)+' / 4';
+}
+function go(n){
+  if(n<=4)setProg(n);else document.querySelectorAll('#prog .pd').forEach(el=>el.classList.add('done'));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $('s'+n).classList.add('on');window.scrollTo({top:0,behavior:'smooth'});
+  if(n===3)renderDrivers(); // re-render agar dropdown unit ikut perubahan di langkah 1
+}
+
+/* ---------- init ---------- */
+state.units=[
+  newUnit({type:'wing', n:'Wingbox',      bak:['9.6','2.4','2.4'], ton:'22', qty:2, ready:true,  readyTon:20, chassis:'MHFXXXWING001', stnkDate:'2027-06-30', engineUp:true}),
+  newUnit({type:'low',  n:'Lowbed 3-axle',bak:['12','3.5','0.9'],  ton:'45', qty:1, ready:true,  readyTon:40, chassis:'MHFXXXLOW0001', stnkDate:'2027-12-31', engineUp:true, stnkUp:true, frontUp:true}),
+  newUnit({type:'fusol',n:'Fuso Long',    bak:['7.7','2.4','2.4'], ton:'8',  qty:1, ready:false, note:'bak terpal'}),
+  newUnit({type:'fusol',n:'Fuso Long',    bak:['7.7','2.4','2.4'], ton:'8',  qty:2, ready:true,  readyTon:8, note:'steel bed, can carry over-dimensional cargo'})
+];
+state.drivers=[
+  newDriver({name:'Asis Saputra',phone:'0812-4455-6677',ktp:'6471xxxxxxxxxxxx',sim:'B2 Umum',simDate:'2028-06-30',unitId:state.units.find(u=>u.type==='low').uid,plate:'KT 8123 XX',stnk:'Berlaku s/d Mar 2027'})
+];
+renderTrucks();renderUnits();renderDrivers();
+state.priceItems=parseToItems($('priceText').value.trim());renderPricing();
+go(1);
+</script>
+</body>
+</html>

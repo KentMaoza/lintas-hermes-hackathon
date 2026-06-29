@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+# One run per ref; a newer push cancels the older in-flight run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: typecheck · lint · build · test
+    runs-on: ubuntu-latest
+
+    # Real Postgres so the *.integration.test.ts suite (RUN_DB_TESTS) runs the same
+    # money/lifecycle paths CI must protect, not just the pure unit tests.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lintas_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      # vitest does NOT load app/.env, so the integration suite + prisma read these
+      # from the environment. Non-secret CI values only.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/lintas_test?schema=public
+      SESSION_SECRET: ci-session-secret-at-least-32-characters-long
+      APP_BASE_URL: http://localhost:3000
+      RUN_DB_TESTS: '1'
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # Enable corepack on the runner's PRE-INSTALLED Node first, so the `pnpm` shim is
+      # on PATH before setup-node@v5 runs — v5 inspects package.json's `packageManager`
+      # field and fails ("Unable to locate executable file: pnpm") if pnpm isn't resolvable.
+      - name: Enable corepack (pre-installed Node)
+        run: corepack enable
+
+      # Node 22: pnpm 11.0.8 requires Node >= 22.13. v5 runs on Node 24, clearing the
+      # Node-20-actions deprecation; node-version is the project runtime it installs.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Enable pnpm (pinned by package.json packageManager)
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.0.8 --activate
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm db:generate # the generated client is gitignored, so CI must build it
+
+      - name: Typecheck
+        run: pnpm typecheck # pnpm -r typecheck (app + packages)
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+
+      - name: Apply migrations
+        run: pnpm --filter @lintas/app exec prisma migrate deploy
+
+      - name: Test
+        run: pnpm test # pnpm -r test; RUN_DB_TESTS=1 runs the integration suite too

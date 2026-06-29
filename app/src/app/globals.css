@@ -1,0 +1,212 @@
+/*
+ * Lintas design system — the canonical LintasJalur look (Inter / Lora / Space Mono,
+ * paper #F5F3EF, amber #F96E43). Adopted app-wide: these base classes re-skin every
+ * existing M0–M9 screen in place (same class vocabulary as the old system).
+ * The three font variables (--disp / --body / --mono) are supplied by next/font on
+ * <html> in layout.tsx, so they are intentionally NOT redefined here.
+ * Marketing-only chrome (floating header, footer, landing sections) lives in
+ * marketing.css, scoped under `.site` so it never collides with these app base classes.
+ */
+:root {
+  --paper: #F5F3EF; --surface: #FFFFFF; --surface-2: #F0EDE8;
+  --ink: #1E1513; --muted: #6B6560; --faint: #6E6964; /* faint darkened from #7A7570 → ≥4.5:1 on --paper for 12px .note (AA) */
+  --line: rgba(30, 21, 19, .13); --line-soft: rgba(30, 21, 19, .06);
+  --amber: #F96E43; --amber-soft: #FEE9E0;
+  --go: #1E6E55; --go-soft: #E2F0E9; --go-deep: #13503D;
+  --stop: #A8331F; --stop-soft: #F7E4DF;
+  --steel: #2C5566; --steel-soft: #E4ECEF;
+  --r: 10px; --maxw: 1080px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-family: var(--body), Georgia, serif; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--body), Georgia, serif;
+  line-height: 1.55; -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+
+/* header / brand (in-app sticky bar — carries the Keluar logout + context subtitle) */
+header.app { position: sticky; top: 0; z-index: 40; background: var(--paper); border-bottom: 1px solid var(--line); }
+.topbar { max-width: 920px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 11px; }
+/* The road-"L" + INTAS lockup (BrandMark.HeaderWordmark), matching the public SiteHeader +
+   the LintasJalur reference — no ink box. The SVG <text> has no font-family attr, so re-point
+   it at the loaded display font (same as the .site rule in marketing.css). */
+.brand-logo { display: block; height: 28px; width: auto; flex-shrink: 0; }
+.brand-logo text { font-family: var(--disp); }
+.brand .sub { font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+/* header "who" block (role label + identity + Ganti peran + Keluar) — from the LintasJalur ref */
+.who { display: flex; align-items: center; gap: 10px; }
+.role { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 600; text-align: right; line-height: 1.3; }
+.role b { display: block; color: var(--ink); font-size: 12px; letter-spacing: .3px; text-transform: none; font-weight: 600; }
+.switch { font-family: var(--mono); font-size: 10.5px; letter-spacing: .5px; color: var(--steel); border: 1px solid rgba(44, 85, 102, .3); padding: 6px 10px; border-radius: 8px; background: var(--steel-soft); white-space: nowrap; cursor: pointer; transition: .15s; }
+.switch:hover { background: var(--steel); color: #fff; }
+@media (max-width: 560px) { .role { display: none; } }
+
+/* layout */
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 20px 90px; }
+/* two-up pair that stacks on a narrow phone — so a long <select> option (e.g. "Kalimantan
+   Timur") is never truncated to "Kalimantan T…". Inline grid styles override this, so only
+   elements that use the class WITHOUT an inline grid-template are affected. */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+/* deflist: the label/value detail grid used on the customer booking/status + driver job views.
+   Replaces a magic `auto 1fr · 8px 18px · 14px` inline triple repeated across 3 surfaces — keep
+   the per-caller margin inline. */
+.deflist { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; font-size: 14px; }
+/* grid3: three narrow numeric fields side by side (cargo P/L/T, bak P/L/T). Intentionally does NOT
+   stack on mobile (the inputs are short); callers keep their own `gap` inline. */
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+
+/* typography */
+.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--amber); font-weight: 700; margin-bottom: 8px; }
+h2.title { font-family: var(--disp); font-weight: 800; font-size: 33px; letter-spacing: -.4px; line-height: 1.06; margin-bottom: 6px; }
+.lede { color: var(--muted); font-size: 15px; max-width: 600px; margin-bottom: 26px; }
+.sectit { font-family: var(--disp); font-weight: 600; font-size: 14px; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+
+/* card */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.card + .card { margin-top: 14px; }
+.card-title { font-family: var(--disp); font-weight: 700; font-size: 21px; }
+.card-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.status-badge { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 22px; flex-shrink: 0; }
+.status-badge.lg { width: 62px; height: 62px; font-size: 30px; }
+
+/* fields */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-family: var(--disp); font-size: 13px; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.field input, .field select, .field textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-family: var(--disp); font-size: 15px; color: var(--ink); transition: .15s; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--steel); outline-offset: 2px; border-color: var(--ink); }
+
+/* buttons */
+/* Sentence case (D2) — uppercase removes word-shape, which weak readers rely on. Button TEXT
+   is authored in sentence case in the JSX; this just stops the CSS from SHOUTING it. */
+.btn { font-family: var(--disp); font-weight: 700; font-size: 15px; letter-spacing: .2px; padding: 13px 24px; border-radius: 11px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; transition: .18s; display: inline-flex; align-items: center; justify-content: center; gap: 9px; text-decoration: none; min-height: 48px; }
+.btn:hover { background: var(--amber); border-color: var(--amber); color: #fff; }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+.btn .ar { font-weight: 600; transition: transform .18s ease; }
+.btn:hover .ar { transform: translateX(3px); }
+.btn:active { transform: translateY(1px); }
+.btn.line { background: transparent; color: var(--ink); }
+.btn.line:hover { background: var(--steel); border-color: var(--steel); color: #fff; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:hover { background: var(--surface-2); border-color: var(--ink); color: var(--ink); }
+.btn.block { width: 100%; }
+.btn.sm { font-size: 14px; padding: 10px 16px; min-height: 44px; }
+
+/* pills / tags / notes */
+.pill { display: inline-block; font-family: var(--disp); font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--go); background: #fff; border: 1px solid rgba(30, 110, 85, .3); border-radius: 20px; padding: 2px 8px; }
+.tag { font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line-soft); }
+/* selectable chip (tappable, 40px target) — reason/window pickers, etc. */
+.chip { display: inline-flex; align-items: center; min-height: 40px; font-family: var(--disp); font-size: 13px; font-weight: 600; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 6px 14px; cursor: pointer; }
+.chip:hover { border-color: var(--amber); }
+.chip.on { background: var(--amber-soft); border-color: var(--amber); }
+.note { font-family: var(--mono); font-size: 12px; color: var(--faint); line-height: 1.65; }
+/* Base hint = flowing prose (block). It MUST NOT be flex: a flex container lays each text
+   run and inline <b> out as a separate item, scrambling a sentence like "Transfer to <b>payment ref</b>."
+   into side-by-side fragments. Genuine row layouts (a label + buttons, a multi-chip strip) opt
+   into flex via `.hint.row`. */
+.hint { font-size: 13px; color: var(--muted); background: var(--steel-soft); border: 1px solid rgba(44, 85, 102, .2); border-radius: 11px; padding: 12px 15px; display: block; }
+.hint.row { display: flex; gap: 10px; align-items: flex-start; }
+.hint b { color: var(--ink); }
+.err { font-size: 13px; color: var(--stop); background: var(--stop-soft); border: 1px solid rgba(168, 51, 31, .3); border-radius: 10px; padding: 10px 13px; }
+
+a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 2px solid var(--steel); outline-offset: 3px; border-radius: 8px; }
+
+@media (max-width: 680px) {
+  h2.title { font-size: 26px; }
+}
+
+/* ===================== chat — WhatsApp-style (BUILD-PLAN-CHAT-WHATSAPP.md) =====================
+   Canonical tokens only (we RESEMBLE WhatsApp for low-literacy ease, we don't copy it). Avatars:
+   Lintas system = --ink, customer = --steel, driver = --go. SENT bubble = --amber (owner). */
+
+/* two-tab dashboard shell: Chat | Dashboard (sticky under the app header) */
+.dtabs { position: sticky; top: 57px; z-index: 30; background: var(--paper); border-bottom: 1px solid var(--line); display: flex; justify-content: center; gap: 6px; padding: 9px 16px; }
+.dtab { font-family: var(--disp); font-weight: 700; font-size: 14px; letter-spacing: .2px; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 22px; padding: 8px 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; }
+.dtab.on { background: var(--ink); color: var(--paper); }
+.dtab .cnt { font-family: var(--mono); font-size: 11px; font-weight: 700; background: var(--amber); color: #fff; border-radius: 20px; padding: 1px 7px; }
+
+/* chat app shell: list (rail) + conversation. Mobile-first single column; ≥860px = side-by-side 2-pane. */
+.chatapp { display: flex; max-width: 960px; margin: 0 auto; height: calc(100vh - 122px); height: calc(100dvh - 122px); }
+.chatrail { width: 100%; display: flex; flex-direction: column; min-height: 0; padding: 0 12px; }
+.chatlist-scroll { overflow-y: auto; flex: 1; min-height: 0; margin: 0 -12px; padding: 0 12px; }
+.chatconvo { display: none; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.convo-empty { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--muted); text-align: center; padding: 24px; }
+.cvback { display: none; }
+.chatfill { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--surface); }
+.chatfill .card-title { font-size: 16px; }
+@media (min-width: 860px) {
+  .chatrail { width: 360px; flex: none; border-right: 1px solid var(--line); }
+  .chatconvo { display: flex; }
+}
+@media (max-width: 859px) {
+  .chatapp { height: auto; display: block; }
+  .chatapp.has-convo .chatrail { display: none; }
+  .chatapp.has-convo .chatconvo { display: flex; height: calc(100vh - 122px); height: calc(100dvh - 122px); }
+  .chatconvo .cvback { display: inline-flex; margin: 10px 12px 0; }
+}
+
+/* dashboard board sub-tab bar — sticks just under the .dtabs (57 + ~58). Wraps the
+   "Perlu kamu | Armada & harga" group tabs (BoardTabs), which render `.dtab` buttons. */
+.boardnav { position: sticky; top: 114px; z-index: 25; display: flex; justify-content: safe center; gap: 8px; overflow-x: auto; padding: 9px 16px; background: var(--paper); border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.boardnav::-webkit-scrollbar { display: none; }
+
+/* chat list (rail) */
+.chatwrap { max-width: 640px; margin: 0 auto; padding: 0 12px 24px; }
+.chatsearch { margin: 16px 0 8px; display: flex; align-items: center; gap: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 22px; padding: 8px 14px; }
+.chatsearch:focus-within { border-color: var(--amber); background: var(--surface); }
+.chatsearch .ic { flex-shrink: 0; font-size: 13px; color: var(--muted); line-height: 1; }
+.chatsearch input { width: 100%; border: none; background: transparent; padding: 0; font-size: 14px; outline: none; color: var(--ink); }
+.chatsearch .clear { flex-shrink: 0; border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 2px; line-height: 1; }
+.chatsearch .clear:hover { color: var(--ink); }
+.chatlist { display: flex; flex-direction: column; }
+.crow.on { background: var(--surface-2); }
+.crow { display: flex; align-items: center; gap: 13px; width: 100%; text-align: left; padding: 11px 6px; background: transparent; border: none; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+.crow:hover { background: var(--surface-2); }
+.av { width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: var(--disp); font-weight: 700; font-size: 16px; color: #fff; letter-spacing: .3px; }
+.av.system { background: var(--ink); }
+.av.carrier_customer { background: var(--steel); }
+.av.carrier_driver { background: var(--go); }
+.av.driver_standing { background: var(--steel); } /* the driver's view of the ekspedisi (D-SUPIR-2) */
+.av.fleet_group { background: var(--amber); } /* Grup armada — a distinct avatar (D-SUPIR-3) */
+.cmeta { flex: 1; min-width: 0; }
+.cmeta .l1 { display: flex; align-items: center; gap: 5px; }
+.cmeta .cn { font-family: var(--disp); font-weight: 600; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmeta .verif { color: var(--go); flex-shrink: 0; display: inline-flex; }
+.cmeta .pin { color: var(--faint); flex-shrink: 0; margin-left: auto; font-size: 12px; }
+/* display:block — overflow/text-overflow don't apply to a bare inline span, so a long
+   preview stretched the row and forced a horizontal scrollbar on the whole rail. */
+.cmeta .cp { display: block; font-family: var(--body); font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.cmeta .cp .me { color: var(--faint); }
+.cright { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+.cright .ct { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+.cright .badge { min-width: 19px; height: 19px; padding: 0 6px; border-radius: 20px; background: var(--amber); color: #fff; font-family: var(--mono); font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+
+/* conversation bubbles (shared ChatThread restyle — every chat surface gets the WA look) */
+.thread { display: flex; flex-direction: column; gap: 4px; }
+.daypill { align-self: center; margin: 8px auto; font-family: var(--mono); font-size: 10px; letter-spacing: .5px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line-soft); padding: 3px 12px; border-radius: 20px; }
+.bub { max-width: 80%; padding: 7px 11px 5px; font-size: 14.5px; line-height: 1.45; word-wrap: break-word; box-shadow: 0 1px 1px rgba(30, 21, 19, .05); }
+.bub .bt { font-family: var(--mono); font-size: 9px; float: right; margin: 5px 0 0 10px; position: relative; top: 3px; }
+.bub.in { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 4px 13px 13px 13px; align-self: flex-start; }
+.bub.in .bt { color: var(--faint); }
+.bub .bn { display: block; font-family: var(--disp); font-weight: 700; font-size: 12px; color: var(--steel); margin-bottom: 2px; } /* group sender name (1.7) */
+.bub.out { background: var(--amber); color: #fff; border-radius: 13px 4px 13px 13px; align-self: flex-end; }
+.bub.out .bt { color: rgba(255, 255, 255, .8); }
+.sysline { align-self: center; font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: center; padding: 3px 0; }
+.composer { display: flex; align-items: center; gap: 9px; }
+.composer input { flex: 1; border-radius: 22px; }
+.sendbtn { width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--amber); color: #fff; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.sendbtn:disabled { opacity: .4; cursor: not-allowed; }
+/* composer "+" (attach image, A3) — neutral round button on the left of the bar */
+.composer-add { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 0; }
+.composer-add:hover { border-color: var(--amber); color: var(--ink); }
+.composer-add:disabled { opacity: .4; cursor: not-allowed; }
+/* staged-image strip shown above the composer until sent */
+.composer-staged { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: 10px; padding: 6px 10px; margin-bottom: 8px; font-size: 13px; }
+.composer-staged button { border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 2px; }
+/* image-message chip (A3 stub phase — "📷 Foto"; a real <img> lands once S3 is wired) */
+.bub .bimg { display: block; background: rgba(30, 21, 19, .06); border-radius: 8px; padding: 13px 16px; font-size: 13px; margin-bottom: 3px; }
+.bub.out .bimg { background: rgba(255, 255, 255, .2); }

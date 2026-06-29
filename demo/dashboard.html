@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lintas · Fleet Dashboard — Requests & Active Orders</title>
+<meta name="description" content="Mock Lintas carrier dashboard: request inbox, driver assignment, multi-truck jobs, reliability, active orders with anomaly detection, and payments.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F3EF; --surface:#FFFFFF; --surface-2:#F0EDE8;
+    --ink:#1E1513; --muted:#6B6560; --faint:#7A7570;
+    --line:rgba(30,21,19,.13); --line-soft:rgba(30,21,19,.06);
+    --amber:#F96E43; --amber-soft:#FEE9E0;
+    --go:#1E6E55; --go-soft:#E2F0E9; --go-deep:#13503D;
+    --stop:#A8331F; --stop-soft:#F7E4DF;
+    --steel:#2C5566; --steel-soft:#E4ECEF;
+    --disp:'Inter',sans-serif; --body:'Lora',Georgia,serif; --mono:'Space Mono',monospace;
+    --r:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+
+  /* in-app header (header.app) */
+  header.app{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--line)}
+  .topbar{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  /* section jump-nav (Wave 3.1) — sticks under the sticky header */
+  .boardnav{position:sticky;top:56px;z-index:25;display:flex;gap:8px;overflow-x:auto;padding:9px 16px;background:var(--paper);border-bottom:1px solid var(--line);scrollbar-width:none}
+  .boardnav::-webkit-scrollbar{display:none}
+  .boardnav a{white-space:nowrap;flex-shrink:0;font-family:var(--disp);font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:6px 13px;min-height:34px;display:inline-flex;align-items:center;cursor:pointer}
+  .boardnav a:hover{border-color:var(--amber);color:var(--ink)}
+  .dsec{scroll-margin-top:110px}
+  html{scroll-behavior:smooth}
+  .brand{display:flex;align-items:center;gap:11px}
+  .mark{width:34px;height:34px;border-radius:8px;background:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .mark svg{display:block;height:19px;width:auto}
+  .brand h1{font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:.3px;line-height:1}
+  .brand .sub{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .keluar{font-family:var(--disp);font-weight:700;font-size:14px;letter-spacing:.3px;text-transform:uppercase;padding:9px 18px;border-radius:11px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:.18s}
+  .keluar:hover{background:var(--surface-2)}
+
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 90px}
+
+  /* typography */
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:8px}
+  h2.title{font-family:var(--disp);font-weight:800;font-size:30px;letter-spacing:-.4px;line-height:1.06;margin-bottom:6px}
+  .lede{color:var(--muted);font-size:15px;max-width:600px;margin-bottom:8px}
+  .sectit{font-family:var(--disp);font-weight:600;font-size:14px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+
+  /* card */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .card+.card{margin-top:14px}
+
+  /* fields */
+  .field{margin-bottom:14px}
+  .field label{display:block;font-family:var(--disp);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+  .field select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-family:var(--disp);font-size:15px;color:var(--ink)}
+
+  /* buttons */
+  .btn{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.2px;padding:13px 24px;border-radius:11px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px}
+  .btn:hover{background:var(--amber);border-color:var(--amber);color:#fff}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--surface-2);border-color:var(--ink);color:var(--ink)}
+  .btn.sm{font-size:13px;padding:7px 14px;min-height:0;border-radius:9px}
+
+  /* pills / tags / notes / hint / err */
+  .pill{display:inline-block;font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--go);background:#fff;border:1px solid rgba(30,110,85,.3);border-radius:20px;padding:2px 8px}
+  .tag{font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line-soft);white-space:nowrap}
+  .note{font-family:var(--mono);font-size:12px;color:var(--faint);line-height:1.7}
+  .hint{font-size:13px;color:var(--muted);background:var(--steel-soft);border:1px solid rgba(44,85,102,.2);border-radius:11px;padding:12px 15px}
+  .hint b{color:var(--ink)}
+  .err{font-size:13px;color:var(--stop);background:var(--stop-soft);border:1px solid rgba(168,51,31,.3);border-radius:10px;padding:10px 13px}
+
+  /* dashboard-specific */
+  .rowtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .rowtop h3{font-family:var(--disp);font-weight:700;font-size:21px}
+  .price{font-family:var(--mono);font-weight:700;white-space:nowrap}
+  .countdown{font-family:var(--mono);font-weight:700;color:var(--amber)}
+  .driverlink{font-family:var(--mono);font-size:12px;color:var(--muted);word-break:break-all}
+  .driverlink b{color:var(--ink)}
+  .anom{display:flex;gap:8px;align-items:flex-start;background:rgba(249,110,67,.08);border:1px solid rgba(249,110,67,.35);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+  .anom b{font-family:var(--disp);letter-spacing:.02em}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px}
+  .manualbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;border-top:1px solid var(--line-soft);padding-top:12px;align-items:center}
+  .repbig{font-family:var(--disp);font-size:30px;font-weight:700;line-height:1}
+  .payrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .demobar{max-width:760px;margin:14px auto 0;padding:0 20px}
+  .demobar .note{text-align:center}
+  @media(max-width:680px){ h2.title{font-size:24px} .topbar{padding:12px 16px} }
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark"><svg viewBox="219 93 310 483" aria-hidden="true"><path d="M219 93 H317 V494 H529 V576 H219 Z" fill="#F96E43"/><g fill="#fff"><rect x="258" y="134" width="20" height="70"/><rect x="258" y="263" width="20" height="71"/><rect x="258" y="393" width="20" height="71"/><rect x="258" y="525" width="70" height="20"/><rect x="396" y="525" width="70" height="20"/></g></svg></span>
+      <div><h1>LINTAS</h1><div class="sub">Fleet dashboard</div></div>
+    </div>
+    <button class="keluar" onclick="alert('Mock: sign out and return home. In the app, this clears the session.')">Sign out</button>
+  </div>
+</header>
+
+<nav class="boardnav" aria-label="Dashboard sections">
+  <a href="#sec-inbox">Requests</a>
+  <a href="#sec-armada">Fleet</a>
+  <a href="#sec-roster">Roster</a>
+  <a href="#sec-keandalan">Reliability</a>
+  <a href="#sec-order">Active orders</a>
+  <a href="#sec-bayar">Payments</a>
+</nav>
+
+<div class="wrap">
+
+  <!-- INBOX: incoming requests -->
+  <div id="sec-inbox" class="dsec" style="padding:24px 0 8px">
+    <div class="eyebrow">CV Karya Trans · Balikpapan</div>
+    <h2 class="title">Incoming requests</h2>
+    <p class="lede"><span id="offerCount">2</span> orders need your confirmation. Accept and assign drivers, or decline.</p>
+  </div>
+
+  <div id="inbox">
+    <!-- offer 1: single truck -->
+    <div class="card" data-offer="o1">
+      <div class="rowtop">
+        <h3>Balikpapan → Samarinda</h3>
+        <span class="price">Rp 6.500.000</span>
+      </div>
+      <p class="note" style="margin:4px 0 12px">Excavator Komatsu PC200 · 22 ton · Lowbed / Trailer multi-axle · ±115 km · <span class="countdown" data-deadline="280">4:40</span> left</p>
+      <div class="field">
+        <label>Assign driver · Lowbed KT 8123 AB</label>
+        <select><option>Asis Saputra</option><option>Budi Santoso</option><option>Rahmat Hidayat</option></select>
+      </div>
+      <div class="btnrow">
+        <button class="btn" onclick="acceptOffer('o1', '1 unit dispatched')">Accept &amp; assign →</button>
+        <button class="btn ghost" onclick="declineOffer('o1')">Decline</button>
+      </div>
+    </div>
+
+    <!-- offer 2: multi-truck (3 units, cascade) -->
+    <div class="card" data-offer="o2">
+      <div class="rowtop">
+        <h3>Balikpapan → Bontang</h3>
+        <span class="price">Rp 13.500.000</span>
+      </div>
+      <p class="note" style="margin:4px 0 12px">Bulk coal · 90 ton · Tronton · ±110 km · 3 trucks · (cascade #1)</p>
+      <div class="field">
+        <label>Driver for truck 1 · Tronton KT 9045 CD</label>
+        <select><option>Asis Saputra</option><option>Budi Santoso</option><option>Rahmat Hidayat</option><option>Joko Prasetyo</option></select>
+      </div>
+      <div class="field">
+        <label>Driver for truck 2 · Tronton KT 9210 EF</label>
+        <select><option>Budi Santoso</option><option>Asis Saputra</option><option>Rahmat Hidayat</option><option>Joko Prasetyo</option></select>
+      </div>
+      <div class="field">
+        <label>Driver for truck 3 · Tronton KT 9388 GH</label>
+        <select><option>Rahmat Hidayat</option><option>Asis Saputra</option><option>Budi Santoso</option><option>Joko Prasetyo</option></select>
+      </div>
+      <div class="btnrow">
+        <button class="btn" onclick="acceptOffer('o2', '3 units dispatched')">Accept &amp; assign →</button>
+        <button class="btn ghost" onclick="declineOffer('o2')">Decline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- READINESS: your fleet — the "Ready" availability surface (Phase READINESS).
+       Capacity shown is the STATIC maxTon only. The reference dashboard's per-trip "readyTon"
+       toggle is the gameable anti-pattern (DECISIONS 3.3) and is intentionally DROPPED — a
+       carrier flips only available <-> offline; sourcing reads real truck state, never a
+       self-reported tonnage. -->
+  <div style="padding:24px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+<span id="sec-armada" class="dsec"></span><h3 class="sectit">Your fleet</h3>
+    <button class="btn ghost" style="min-height:auto;padding:8px 14px" onclick="alert('Mock: mark every unit as resting for today.')">Rest fleet today</button>
+  </div>
+
+  <!-- unit available → visible to customers -->
+  <div class="card" style="margin-bottom:10px">
+    <div class="rowtop"><b>Tronton · KT 2 AV · max 25 ton</b><span class="tag">Ready</span></div>
+    <p class="note" style="margin:8px 0">Visible to customers ✓</p>
+    <button class="btn ghost" onclick="alert('Mock: choose a reason (service / driver off / other) and until when (today / tomorrow morning / until I reactivate), then confirm rest.')">Mark as resting</button>
+  </div>
+
+  <!-- unit offline, manual (until reactivated) → Ready -->
+  <div class="card" style="margin-bottom:10px">
+    <div class="rowtop"><b>Lowbed · KT 1 OFF · max 45 ton</b><span class="tag">Resting</span></div>
+    <p class="note" style="margin:8px 0">Resting · until you turn it on again</p>
+    <button class="btn" onclick="alert('Mock: mark this unit Ready (offline -> available). This is the only official action that makes trucks appear in customer search.')">Ready</button>
+  </div>
+
+  <!-- unit offline with a down-window → Ready + Extend -->
+  <div class="card">
+    <div class="rowtop"><b>Dump · KT 3 REST · max 20 ton</b><span class="tag">Resting</span></div>
+    <p class="note" style="margin:8px 0">Resting · Service / repair · until tomorrow 06:00 WITA</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="alert('Mock: Ready now.')">Ready</button>
+      <button class="btn ghost" onclick="alert('Mock: extend rest until tomorrow morning.')">Extend</button>
+    </div>
+  </div>
+
+  <!-- ROSTER: fleet & drivers — self-serve fleet management (Phase F). Add/edit/remove trucks
+       + drivers; every driver's no-login join code is reachable here (not only active-job
+       drivers). Each add/edit lands the item "Pending verification" until admin re-approves
+       (per-item, in the admin "Fleet changes" queue); the carrier's own status never changes. -->
+  <div id="sec-roster" class="dsec" style="padding:24px 0 8px"><h3 class="sectit">Fleet &amp; drivers</h3></div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0">
+    <b style="font-family:var(--disp)">Trucks</b>
+    <button class="btn ghost" style="min-height:auto;padding:8px 14px" onclick="alert('Mock: add truck form (type, plate, capacity, STNK, chassis, engine photo, KIR). New trucks -> pending verification.')">+ Add truck</button>
+  </div>
+  <div class="card" style="margin-bottom:8px">
+    <div class="rowtop"><b>Tronton · KT 2 AV</b><span class="pill">Visible</span></div>
+    <p class="note" style="margin:4px 0 8px">max 25 ton · STNK 1234 · chassis MHF… · KIR valid</p>
+    <div style="display:flex;gap:8px">
+      <button class="btn ghost" style="min-height:auto;padding:8px 14px" onclick="alert('Mock: edit truck -> pending verification again.')">Edit</button>
+      <button class="btn ghost" style="min-height:auto;padding:8px 14px" onclick="alert('Mock: remove (soft-delete). Rejected if the truck is being used for an order.')">Remove</button>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:8px">
+    <div class="rowtop"><b>Lowbed · KT 1 OFF</b><span class="tag">Pending verification</span></div>
+    <p class="note" style="margin:4px 0 8px">max 45 ton · recently edited, waiting for admin to check chassis against STNK again</p>
+    <div style="display:flex;gap:8px">
+      <button class="btn ghost" style="min-height:auto;padding:8px 14px" onclick="alert('Mock: edit truck.')">Edit</button>
+      <button class="btn ghost" style="min-height:auto;padding:8px 14px" onclick="alert('Mock: remove.')">Remove</button>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin:18px 0 6px">
+    <b style="font-family:var(--disp)">Drivers</b>
+    <button class="btn ghost" style="min-height:auto;padding:8px 14px" onclick="alert('Mock: add driver form (name, WhatsApp, KTP, SIM, responsible contact). New drivers -> pending verification.')">+ Add driver</button>
+  </div>
+  <div class="card">
+    <div class="rowtop"><b>Budi Santoso</b><span class="pill">Visible</span></div>
+    <p class="note" style="margin:4px 0 8px">KTP 6471… · SIM B2 Umum · PIC Pak Dis</p>
+    <div class="field" style="margin-bottom:8px">
+      <label>Driver link (no login)</label>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--muted)">code <b style="color:var(--ink)">K7P-2QXM</b> · /supir/K7P-2QXM</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" style="min-height:auto;padding:8px 14px" onclick="alert('Mock: copy driver link.')">Copy link</button>
+      <button class="btn ghost" style="min-height:auto;padding:8px 14px" onclick="alert('Mock: change code. The old link no longer works.')">Change code</button>
+      <button class="btn ghost" style="min-height:auto;padding:8px 14px" onclick="alert('Mock: disable link.')">Disable</button>
+      <button class="btn ghost" style="min-height:auto;padding:8px 14px" onclick="alert('Mock: edit driver -> pending verification again.')">Edit</button>
+      <button class="btn ghost" style="min-height:auto;padding:8px 14px" onclick="alert('Mock: remove (soft-delete). Rejected if the driver is on a job.')">Remove</button>
+    </div>
+  </div>
+
+  <!-- REPUTATION: your reliability -->
+  <div id="sec-keandalan" class="dsec" style="padding:24px 0 8px"><h3 class="sectit">Your reliability</h3></div>
+  <div class="card">
+    <div class="rowtop" style="flex-wrap:wrap">
+      <div>
+        <div class="repbig">92%</div>
+        <div class="note" style="margin-top:4px">reliability · from 37 completed shipments</div>
+      </div>
+      <span class="pill">Calculated automatically</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <span class="tag">On time ×34</span>
+      <span class="tag">Fully tracked ×35</span>
+      <span class="tag">Late ×3</span>
+    </div>
+    <p class="note" style="margin-top:14px">Every on-time and fully tracked shipment improves your customer ranking. Delays or disputes lower it.</p>
+  </div>
+
+  <!-- JOBS: active orders -->
+  <div id="sec-order" class="dsec" style="padding:24px 0 8px"><h3 class="sectit">Active orders</h3></div>
+
+  <!-- job 1: in transit + anomaly -->
+  <div class="card">
+    <div class="rowtop">
+      <h3 style="font-size:20px">Banjarmasin → Batu Licin</h3>
+      <span class="tag">In transit</span>
+    </div>
+    <p class="note" style="margin:4px 0 8px">Driver: Budi Santoso · Tronton KT 8123 AB · Coal · 30 ton</p>
+    <p class="note" style="margin:0 0 12px">Last update: Sungai Barito ferry crossing · no signal</p>
+    <div class="anom" role="alert">
+      <span aria-hidden style="font-size:16px;line-height:20px">⚠️</span>
+      <div>
+        <b>Needs check</b>
+        <div class="note" style="margin:0">No location update for 13 hours, last seen near Pelaihari. Try contacting the driver.</div>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:10px">
+      <label>Driver link (no login)</label>
+      <div class="driverlink">code <b>7F3K9</b> · lintasjalur.com/supir/7F3K9</div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost sm" onclick="toast('Link copied.')">Copy link</button>
+      <button class="btn ghost sm" onclick="toast('Opening driver WhatsApp...')">Chat driver</button>
+      <button class="btn ghost sm" onclick="toast('Sent to driver WhatsApp.')">Send to WhatsApp</button>
+      <button class="btn ghost sm" onclick="toast('New code created. Old link no longer works.')">Change code</button>
+      <button class="btn ghost sm" onclick="toast('Link disabled.')">Disable</button>
+    </div>
+    <div class="manualbar">
+      <span class="note">Manual confirmation (if the driver calls):</span>
+      <button class="btn sm" onclick="markPod(this)">Mark delivered (POD)</button>
+    </div>
+  </div>
+
+  <!-- job 2: assigned, awaiting load -->
+  <div class="card">
+    <div class="rowtop">
+      <h3 style="font-size:20px">Samarinda → Sangatta</h3>
+      <span class="tag">Assigned</span>
+    </div>
+    <p class="note" style="margin:4px 0 8px">Driver: Asis Saputra · Fuso KT 9045 CD · Heavy equipment · 18 ton</p>
+    <p class="note" style="margin:0 0 12px">Last update: no location update yet</p>
+    <div class="field" style="margin-bottom:10px">
+      <label>Driver link (no login)</label>
+      <div class="driverlink">code <b>K2M7Q</b> · lintasjalur.com/supir/K2M7Q</div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost sm" onclick="toast('Link copied.')">Copy link</button>
+      <button class="btn ghost sm" onclick="toast('Sent to driver WhatsApp.')">Send to WhatsApp</button>
+      <button class="btn ghost sm" onclick="toast('New code created.')">Change code</button>
+    </div>
+    <div class="manualbar">
+      <span class="note">Manual confirmation (if the driver calls):</span>
+      <button class="btn sm" onclick="markLoaded(this)">Mark loaded</button>
+    </div>
+  </div>
+
+  <!-- job 3: delivered -->
+  <div class="card">
+    <div class="rowtop">
+      <h3 style="font-size:20px">Tenggarong → Balikpapan</h3>
+      <span class="tag">Delivered</span>
+    </div>
+    <p class="note" style="margin:4px 0 8px">Driver: Rahmat Hidayat · Dump truck KT 7781 JK · Sand · 24 ton</p>
+    <div style="margin-top:10px"><span class="pill">Done ✓</span></div>
+  </div>
+
+  <!-- WhatsApp-style chat (BUILD-PLAN-CHAT-WHATSAPP.md): a conversation list (pinned "Lintas" system
+       channel + drivers + customers, name-only) opening into amber-bubble threads; coarse presence
+       (carrier↔customer); the Lintas channel is read-only. In-app only — no WhatsApp bridge. -->
+  <div style="padding:24px 0 8px"><h3 class="sectit">Messages</h3></div>
+  <div class="card" style="padding:6px 0;overflow:hidden">
+    <!-- pinned Lintas system channel (read-only notifications) -->
+    <div style="display:flex;align-items:center;gap:13px;padding:11px 14px;border-bottom:1px solid var(--line-soft)">
+      <span style="width:44px;height:44px;border-radius:50%;background:#1E1513;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:16px">L</span>
+      <span style="flex:1;min-width:0"><span style="display:flex;align-items:center;gap:5px"><b style="font-family:var(--disp)">Lintas</b><span style="color:#1E6E55">✓</span><span style="margin-left:auto;color:var(--faint);font-size:12px">📌</span></span><span class="note" style="display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Customer has paid for order Balikpapan → Samarinda…</span></span>
+      <span style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span class="note" style="font-size:10.5px">09:14</span><span style="min-width:19px;height:19px;padding:0 6px;border-radius:20px;background:#F96E43;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span></span>
+    </div>
+    <!-- pinned Fleet group (D-SUPIR-3): one group per carrier — dispatcher + all drivers, name-only -->
+    <div style="display:flex;align-items:center;gap:13px;padding:11px 14px;border-bottom:1px solid var(--line-soft)">
+      <span style="width:44px;height:44px;border-radius:50%;background:#F96E43;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">👥</span>
+      <span style="flex:1;min-width:0"><span style="display:flex;align-items:center;gap:5px"><b style="font-family:var(--disp)">Fleet group</b><span style="color:#1E6E55">✓</span><span style="margin-left:auto;color:var(--faint);font-size:12px">📌</span></span><span class="note" style="display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Andi: Ready, sir. Meet at the depot at 7.</span></span>
+      <span style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span class="note" style="font-size:10.5px">07:05</span></span>
+    </div>
+    <!-- customer (steel avatar) -->
+    <div style="display:flex;align-items:center;gap:13px;padding:11px 14px;border-bottom:1px solid var(--line-soft)">
+      <span style="width:44px;height:44px;border-radius:50%;background:#2C5566;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:16px">PS</span>
+      <span style="flex:1;min-width:0"><b style="font-family:var(--disp)">PT Pabrik Sawit</b><span class="note" style="display:block;font-size:13px;color:var(--muted)">Please let me know once it is moving.</span></span>
+      <span class="note" style="font-size:10.5px">08:50</span>
+    </div>
+    <!-- driver (go avatar) -->
+    <div style="display:flex;align-items:center;gap:13px;padding:11px 14px">
+      <span style="width:44px;height:44px;border-radius:50%;background:#1E6E55;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:16px">BS</span>
+      <span style="flex:1;min-width:0"><span style="display:flex;align-items:center;gap:5px"><b style="font-family:var(--disp)">Budi Santoso</b><span style="color:#1E6E55">✓</span></span><span class="note" style="display:block;font-size:13px;color:var(--muted)"><span style="color:var(--faint)">You: </span>OK, enter from the right.</span></span>
+      <span class="note" style="font-size:10.5px">09:15</span>
+    </div>
+  </div>
+
+  <!-- one open conversation (driver Budi) — amber bubbles + tails + WITA day pill + round send -->
+  <div class="card" style="margin-top:10px">
+    <div class="rowtop"><b>Driver: Budi Santoso</b><span style="display:flex;gap:8px;align-items:center"><button class="btn ghost sm" onclick="openCallSheet('Budi Santoso')">📞 Call</button><span class="tag">Budi Santoso</span></span></div>
+    <div class="note" style="margin:2px 0 6px;color:#1E6E55;display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#1E6E55;display:inline-block"></span>Active just now</div>
+    <div style="display:flex;flex-direction:column;gap:4px;margin:8px 0">
+      <div style="align-self:center;font-family:var(--mono);font-size:10px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-soft);padding:3px 12px;border-radius:20px">Today</div>
+      <div style="align-self:center;font-family:var(--mono);font-size:11px;color:var(--muted)">📞 Voice call · 2 min · 09:12</div>
+      <div style="max-width:80%;align-self:flex-start;background:var(--surface);border:1px solid var(--line-soft);border-radius:4px 13px 13px 13px;padding:7px 11px;font-size:14.5px">Already at gate post 2.<span style="font-family:var(--mono);font-size:9px;color:var(--faint);float:right;margin:5px 0 0 10px;position:relative;top:3px">09:14</span></div>
+      <div style="max-width:80%;align-self:flex-end;background:#F96E43;color:#fff;border-radius:13px 4px 13px 13px;padding:7px 11px;font-size:14.5px">OK, enter from the right.<span style="font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.8);float:right;margin:5px 0 0 10px;position:relative;top:3px">09:15</span></div>
+    </div>
+    <div style="display:flex;gap:9px;align-items:center"><button style="width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:22px;line-height:1;cursor:pointer;flex-shrink:0" onclick="alert('Mock: add photo.')" aria-label="Add photo">+</button><input placeholder="Write a message..." style="flex:1;border-radius:22px" readonly><button style="width:46px;height:46px;border-radius:50%;border:none;background:#F96E43;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0" onclick="alert('Mock: send an in-app message to the driver.')">➤</button></div>
+  </div>
+
+  <div id="sec-bayar" class="dsec" style="padding:24px 0 8px"><h3 class="sectit">Your payments</h3></div>
+  <div class="card payrow">
+    <div><b>Tarakan → Tanjung Selor</b><div class="note">Paid to your account</div></div>
+    <span class="price">Rp 8.280.000</span>
+  </div>
+  <div class="card payrow">
+    <div><b>Banjarmasin → Batu Licin</b><div class="note">Waiting for customer balance payment</div></div>
+    <span class="price">Rp 11.960.000</span>
+  </div>
+</div>
+
+<div class="demobar"><p class="note">Mock carrier dashboard, matching the app /dashboard screen: M3 inbox, M6 payments, M7 reliability, M8 anomaly detection, and M9 multi-truck orders. Sample Kalimantan data.</p></div>
+
+<script>
+  /* countdown ticks (mm:ss) on the inbox offers */
+  setInterval(function(){
+    document.querySelectorAll('.countdown[data-deadline]').forEach(function(el){
+      var s=parseInt(el.getAttribute('data-deadline'),10);
+      if(s<=0){el.textContent='0:00';el.style.color='var(--stop)';return;}
+      s-=1; el.setAttribute('data-deadline',s);
+      el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+    });
+  },1000);
+
+  function acceptOffer(id,label){
+    var card=document.querySelector('[data-offer="'+id+'"]');
+    var route=card.querySelector('h3').textContent;
+    card.innerHTML='<b>'+route+'</b> &mdash; <span class="pill">✓ Accepted · '+label+'</span>';
+    decCount();
+  }
+  function declineOffer(id){
+    var card=document.querySelector('[data-offer="'+id+'"]');
+    var route=card.querySelector('h3').textContent;
+    card.innerHTML='<b>'+route+'</b> &mdash; <span class="tag" style="color:var(--stop)">Declined · cascaded to another carrier</span>';
+    decCount();
+  }
+  function decCount(){ var c=document.getElementById('offerCount'); c.textContent=Math.max(0,parseInt(c.textContent,10)-1); }
+  function markLoaded(b){ b.closest('.card').querySelector('.tag').textContent='In transit'; b.remove(); toast('Marked as loaded.'); }
+  function markPod(b){ var card=b.closest('.card'); card.querySelector('.tag').textContent='Delivered'; b.parentElement.innerHTML='<span class="pill">Done ✓</span>'; toast('Marked as delivered. Unit is available again.'); }
+  function toast(m){
+    var t=document.createElement('div');
+    t.textContent=m;
+    t.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-family:var(--disp);font-size:13px;font-weight:600;padding:10px 18px;border-radius:9999px;box-shadow:0 12px 30px -10px rgba(30,21,19,.4);z-index:99';
+    document.body.appendChild(t); setTimeout(function(){t.remove();},1800);
+  }
+  // Voice calling (mock): show the in-call sheet. The real app rides Agora (token-scoped channel
+  // = the chat thread); calls are NEVER recorded (only metadata), name-only.
+  function openCallSheet(name){document.getElementById('callName').textContent=name;document.getElementById('callSheet').style.display='flex';}
+  function closeCallSheet(){document.getElementById('callSheet').style.display='none';}
+</script>
+<div id="callSheet" style="display:none;position:fixed;inset:0;z-index:1100;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(30,21,19,.92);color:#F5F3EF;padding:24px">
+  <div style="text-align:center">
+    <div style="font-size:13px;opacity:.7;letter-spacing:.04em;text-transform:uppercase">Voice call</div>
+    <div id="callName" style="font-family:var(--disp);font-size:26px;font-weight:700;margin:6px 0">—</div>
+    <div style="font-family:var(--mono,monospace);font-size:34px">00:08</div>
+  </div>
+  <div style="display:flex;gap:14px">
+    <button onclick="alert('Mock: mute microphone')" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:none;color:inherit;cursor:pointer"><span style="width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.16)">🎙️</span><span style="font-size:12px">Mute</span></button>
+    <button onclick="alert('Mock: speaker')" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:none;color:inherit;cursor:pointer"><span style="width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.16)">🔊</span><span style="font-size:12px">Speaker</span></button>
+    <button onclick="closeCallSheet()" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:none;color:inherit;cursor:pointer"><span style="width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#DC5028">📵</span><span style="font-size:12px">End</span></button>
+  </div>
+</div>
+</body>
+</html>
